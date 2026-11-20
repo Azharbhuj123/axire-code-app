@@ -4,7 +4,8 @@ import {
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
 } from "@/components/ui/sidebar"
 import { Icon } from "@/components/shared/icon"
-import logo from "@/assets/brand/axirecode-logo.png"
+import logo from "@/assets/brand/axirecode-logo-clean.png"
+import mark from "@/assets/brand/axirecode-mark.png"
 import { navSections } from "@/app/config/navigation"
 import { env } from "@/app/config/env"
 import { useAppSelector } from "@/app/store/hooks"
@@ -19,8 +20,9 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="gap-4 p-4">
+      <SidebarHeader className="gap-4 p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
         <img src={logo} alt="Axirecode" className="h-[53px] w-full object-contain object-left group-data-[collapsible=icon]:hidden" />
+        <img src={mark} alt="Axirecode" className="hidden size-10 object-contain group-data-[collapsible=icon]:block" />
         <WorkspaceSelector organization={user?.organization} />
       </SidebarHeader>
       <SidebarContent className="gap-0 px-2">
