@@ -2,7 +2,7 @@ import { ApiError } from "@/services/api/client"
 import type { FollowUp, Workflow, WorkflowRun, WorkflowStatus, WorkflowStep } from "../types"
 
 /** Sample automations for the development demo session only (see get-automations.ts). Saved in localStorage so the demo survives reloads. */
-const STORE = "axire.demo.automations"
+const STORE = "axire.demo.automations.v2"
 const iso = (offsetHours: number) => new Date(Date.now() + offsetHours * 3_600_000).toISOString()
 
 const quoteSteps = (): WorkflowStep[] => [
@@ -14,7 +14,10 @@ const quoteSteps = (): WorkflowStep[] => [
 ]
 const simple = (trigger: string, action: string): WorkflowStep[] => [
   { id: "s1", kind: "trigger", title: trigger, detail: "Starts automatically" },
-  { id: "s2", kind: "action", title: action, detail: "Email · Personalized", sendTo: "Customer email", subject: action, message: "Hi {{first_name}}, thanks for choosing Evergreen Home Services.", stopIfAccepted: false },
+  { id: "s2", kind: "condition", title: "Is the customer reachable?", detail: "Has a valid email or phone number" },
+  { id: "s3", kind: "action", title: action, detail: "Email · Personalized", sendTo: "Customer email", subject: action, message: "Hi {{first_name}}, thanks for choosing Evergreen Home Services. We’re here if you need anything.", stopIfAccepted: false },
+  { id: "s4", kind: "delay", title: "Wait 1 business day", detail: "Respects business hours & timezone" },
+  { id: "s5", kind: "next", title: "Notify the owner", detail: "Create a task for Alex Morgan" },
 ]
 const wf = (id: string, name: string, status: WorkflowStatus, note: string, steps: WorkflowStep[]): Workflow => ({ id, name, status, note, steps })
 

@@ -13,10 +13,25 @@ export const jobStatusLabels: Record<JobStatus, string> = {
 export const boardColumns: JobStatus[] = ["approved", "scheduled", "in_progress", "completed"]
 export const otherStates: JobStatus[] = ["new", "on_hold", "cancelled"]
 
+export type TaskPriority = "low" | "normal" | "high"
+
 export interface JobTask {
   id: string
   title: string
   done: boolean
+  assignee?: string
+  /** YYYY-MM-DD */
+  dueDate?: string
+  priority?: TaskPriority
+  notes?: string
+}
+
+export interface TaskInput {
+  title: string
+  assignee: string
+  dueDate: string
+  priority: TaskPriority
+  notes: string
 }
 
 export interface Job {

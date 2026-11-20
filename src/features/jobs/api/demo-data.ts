@@ -1,5 +1,5 @@
 import { ApiError } from "@/services/api/client"
-import type { Job, JobStatus, NewJobInput } from "../types"
+import type { Job, JobStatus, NewJobInput, TaskInput } from "../types"
 import { defaultTasks } from "../types"
 
 /** Sample jobs for the development demo session only (see get-jobs.ts). Saved in localStorage so the demo survives reloads. */
@@ -109,6 +109,42 @@ export async function setDemoJobStatus(jobId: string, status: JobStatus): Promis
   const j = find(jobId)
   j.status = status
   if (status === "completed") j.tasks.forEach((t) => (t.done = true))
+  save()
+  return clone(j)
+}
+
+function openJob(jobId: string) {
+  const j = find(jobId)
+  if (j.status === "cancelled") throw new ApiError(409, "This job is cancelled.")
+  return j
+}
+function checkTask(input: { title: string }) {
+  if (input.title.trim().length < 3) throw new ApiError(422, "Give the task a short title.")
+}
+export async function addDemoTask(jobId: string, input: TaskInput): Promise<Job> {
+  await delay()
+  const j = openJob(jobId)
+  checkTask(input)
+  j.tasks.push({ id: `t-${Date.now().toString(36)}`, title: input.title.trim(), done: false, assignee: input.assignee, dueDate: input.dueDate, priority: input.priority, notes: input.notes })
+  if (j.status === "completed") j.status = "in_progress"
+  save()
+  return clone(j)
+}
+export async function updateDemoTask(jobId: string, taskId: string, patch: Partial<TaskInput>): Promise<Job> {
+  await delay()
+  const j = openJob(jobId)
+  const t = j.tasks.find((x) => x.id === taskId)
+  if (!t) throw new ApiError(404, "Task not found")
+  if (patch.title !== undefined) checkTask({ title: patch.title })
+  Object.assign(t, patch, patch.title !== undefined ? { title: patch.title.trim() } : {})
+  save()
+  return clone(j)
+}
+export async function deleteDemoTask(jobId: string, taskId: string): Promise<Job> {
+  await delay()
+  const j = openJob(jobId)
+  if (!j.tasks.some((x) => x.id === taskId)) throw new ApiError(404, "Task not found")
+  j.tasks = j.tasks.filter((x) => x.id !== taskId)
   save()
   return clone(j)
 }

@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -21,7 +20,8 @@ import { filledField } from "@/features/onboarding/field-styles"
 import { useBusinessTimezone } from "@/hooks/use-business-timezone"
 import { cn } from "@/lib/utils"
 import { formatCurrency } from "@/utils/format"
-import { useCreateJob, useJobs, useToggleTask } from "../api/get-jobs"
+import { useCreateJob, useJobs } from "../api/get-jobs"
+import { TaskManager } from "./task-manager"
 import { boardColumns, dateRange, jobStatusLabels, otherStates, progressOf, shortDay, type Job, type JobStatus } from "../types"
 
 const tabs = [
@@ -127,9 +127,9 @@ export default function JobsPage() {
   const q = params.get("q") ?? ""
   const state = params.get("state")
   const [creating, setCreating] = useState(false)
+  const [today] = useState(() => new Date().toISOString().slice(0, 10))
   const [tomorrow] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10))
   const { data, isLoading, error, refetch } = useJobs()
-  const toggle = useToggleTask()
 
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
@@ -230,27 +230,7 @@ export default function JobsPage() {
               </table>
             </div>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {jobs.filter((j) => j.status !== "completed" && j.status !== "cancelled").map((j) => (
-                <Card key={j.id} className="gap-0 p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <Link to={`/jobs/${j.id}`} className="text-sm font-semibold hover:underline">{j.customerName} · {j.project}</Link>
-                    <span className="text-[11px] text-muted-foreground">{progressOf(j)}%</span>
-                  </div>
-                  <ul className="mt-4 space-y-2.5">
-                    {j.tasks.map((t) => (
-                      <li key={t.id}>
-                        <label className="flex cursor-pointer items-center gap-3 text-xs">
-                          <Checkbox checked={t.done} onCheckedChange={() => toggle.mutate({ jobId: j.id, taskId: t.id }, { onError: (e) => toast.add({ title: "Couldn’t update the task", description: e.message }) })} />
-                          <span className={t.done ? "text-muted-foreground line-through" : ""}>{t.title}</span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              ))}
-              {jobs.filter((j) => j.status !== "completed" && j.status !== "cancelled").length === 0 && <EmptyState title="No open tasks" description="Open jobs and their tasks appear here." />}
-            </div>
+            <TaskManager jobs={jobs} today={today} />
           )}
         </div>
       )}
