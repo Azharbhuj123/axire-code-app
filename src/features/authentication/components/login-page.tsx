@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { useAppDispatch } from "@/app/store/hooks"
 import { signedIn } from "@/store/slices/auth-slice"
 import { ApiError } from "@/services/api/client"
+import { DEV_CREDENTIALS } from "../api/dev-login"
 import { loginSchema, type LoginValues } from "../schemas"
 import { useLogin } from "../api/login"
 
@@ -20,7 +21,7 @@ export default function LoginPage() {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) })
+  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: import.meta.env.DEV ? DEV_CREDENTIALS : undefined })
 
   const onSubmit = (values: LoginValues) =>
     login.mutate(values, {
@@ -42,6 +43,11 @@ export default function LoginPage() {
     <div className="grid min-h-svh place-items-center p-4">
       <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm space-y-4" noValidate>
         <h1 className="text-2xl font-semibold">Sign in</h1>
+        {import.meta.env.DEV && (
+          <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+            Dev demo login is prefilled: {DEV_CREDENTIALS.email} / {DEV_CREDENTIALS.password}
+          </p>
+        )}
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
