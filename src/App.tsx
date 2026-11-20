@@ -1,8 +1,10 @@
+import { AppProviders } from "@/app/providers/app-providers"
+import { AppRouter } from "@/app/router"
 
-const App = () => {
+export default function App() {
   return (
-    <div className='bg-primary w-screen h-screen'>App</div>
+    <AppProviders>
+      <AppRouter />
+    </AppProviders>
   )
 }
-
-export default App
