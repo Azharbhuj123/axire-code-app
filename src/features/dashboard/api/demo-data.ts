@@ -27,9 +27,9 @@ export const demoDashboard: DashboardSummary = {
     { id: "a3", kind: "calls", count: 1, title: "1 call needs a callback", subtitle: "Emergency leak · Sarah Miller", href: "/call-history" },
   ],
   upNext: [
-    { id: "u1", time: "10:00", name: "Sarah Miller", detail: "Roof inspection · 418 Oakridge Dr" },
-    { id: "u2", time: "11:30", name: "James Wilson", detail: "HVAC consultation · Google Meet" },
-    { id: "u3", time: "14:00", name: "Emma Thompson", detail: "Gutter replacement · Site visit" },
+    { id: "u1", time: "10:00", name: "Sarah Miller", detail: "Roof inspection · 418 Oakridge Dr", kind: "visit" },
+    { id: "u2", time: "11:30", name: "James Wilson", detail: "HVAC consultation · Google Meet", kind: "virtual" },
+    { id: "u3", time: "14:00", name: "Emma Thompson", detail: "Gutter replacement · Site visit", kind: "visit" },
   ],
   pulse: {
     leadConversionPercent: 28,

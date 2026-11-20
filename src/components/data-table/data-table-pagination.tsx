@@ -1,41 +1,67 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-
-const PAGE_SIZES = [10, 20, 50, 100]
+import { cn } from "@/lib/utils"
 
 interface Props {
   pageIndex: number
   pageSize: number
   rowCount: number
   selectedCount: number
+  /** Rows on the current page. */
+  shownCount: number
+  itemLabel?: string
   onPageChange: (pageIndex: number) => void
   onPageSizeChange: (pageSize: number) => void
 }
 
-export function DataTablePagination({ pageIndex, pageSize, rowCount, selectedCount, onPageChange, onPageSizeChange }: Props) {
-  const pageCount = Math.max(1, Math.ceil(rowCount / pageSize))
+/** 1 … 4 5 6 … 12, always showing the first, last and the pages around the current one. */
+function pageList(current: number, last: number): (number | "gap")[] {
+  const pages = new Set([0, last, current - 1, current, current + 1].filter((p) => p >= 0 && p <= last))
+  const sorted = [...pages].sort((a, b) => a - b)
+  const out: (number | "gap")[] = []
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) out.push("gap")
+    out.push(p)
+  })
+  return out
+}
+
+const linkClass = "cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+
+/** Figma: "Showing 8 of 48 calls" on the left, "← Previous 1 2 3 … Next →" on the right. */
+export function DataTablePagination({ pageIndex, pageSize, rowCount, selectedCount, shownCount, itemLabel = "results", onPageChange }: Props) {
+  const last = Math.max(0, Math.ceil(rowCount / pageSize) - 1)
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-      <div>{selectedCount > 0 ? `${selectedCount} selected · ` : ""}{rowCount} total</div>
-      <div className="flex items-center gap-3">
-        <label className="flex items-center gap-2">
-          Rows
-          <select
-            className="h-8 rounded-md border bg-background px-2 text-foreground"
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          >
-            {PAGE_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <span>Page {pageIndex + 1} of {pageCount}</span>
-        <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={pageIndex === 0} onClick={() => onPageChange(pageIndex - 1)}>
-          <ChevronLeftIcon />
-        </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Next page" disabled={pageIndex + 1 >= pageCount} onClick={() => onPageChange(pageIndex + 1)}>
-          <ChevronRightIcon />
-        </Button>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-muted-foreground">
+      <p>
+        {selectedCount > 0 ? `${selectedCount} selected · ` : ""}Showing {shownCount} of {rowCount} {itemLabel}
+      </p>
+      {last > 0 && (
+        <nav aria-label="Pagination" className="flex items-center gap-1 text-foreground">
+          <button type="button" className={linkClass} disabled={pageIndex === 0} onClick={() => onPageChange(pageIndex - 1)}>
+            ← Previous
+          </button>
+          {pageList(pageIndex, last).map((p, i) =>
+            p === "gap" ? (
+              <span key={`gap-${i}`} aria-hidden className="px-1 text-muted-foreground">
+                …
+              </span>
+            ) : (
+              <button
+                key={p}
+                type="button"
+                aria-label={`Page ${p + 1}`}
+                aria-current={p === pageIndex ? "page" : undefined}
+                onClick={() => onPageChange(p)}
+                className={cn(linkClass, "min-w-7 text-center", p === pageIndex && "bg-primary text-primary-foreground hover:bg-primary")}
+              >
+                {p + 1}
+              </button>
+            ),
+          )}
+          <button type="button" className={linkClass} disabled={pageIndex >= last} onClick={() => onPageChange(pageIndex + 1)}>
+            Next →
+          </button>
+        </nav>
+      )}
     </div>
   )
 }

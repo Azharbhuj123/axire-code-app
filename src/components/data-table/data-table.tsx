@@ -36,6 +36,10 @@ export interface DataTableProps<TData extends RowData> {
   error?: Error | null
   onRetry?: () => void
   getRowId?: (row: TData) => string
+  /** Makes rows clickable (also reachable by keyboard). */
+  onRowClick?: (row: TData) => void
+  /** Label for the footer count, e.g. "calls". */
+  itemLabel?: string
   toolbar?: ReactNode
   emptyTitle?: string
   emptyDescription?: string
@@ -57,6 +61,8 @@ export function DataTable<TData extends RowData>({
   error,
   onRetry,
   getRowId,
+  onRowClick,
+  itemLabel,
   toolbar,
   emptyTitle = "No results",
   emptyDescription = "Try adjusting your search or filters.",
@@ -83,7 +89,7 @@ export function DataTable<TData extends RowData>({
       {toolbar}
       <div className="rounded-lg border" aria-busy={isFetching}>
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-wide [&_th]:text-muted-foreground [&_th]:uppercase">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
                 {group.headers.map((header) => {
@@ -121,7 +127,14 @@ export function DataTable<TData extends RowData>({
               </TableRow>
             ) : (
               rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined}>
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() ? "selected" : undefined}
+                  className={onRowClick ? "cursor-pointer hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none" : undefined}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                  onKeyDown={onRowClick ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onRowClick(row.original)) : undefined}
+                >
                   {row.getAllCells().map((cell) => (
                     <TableCell key={cell.id}><table.FlexRender cell={cell} /></TableCell>
                   ))}
@@ -136,6 +149,8 @@ export function DataTable<TData extends RowData>({
         pageSize={pagination.pageSize}
         rowCount={rowCount ?? 0}
         selectedCount={Object.keys(rowSelection).length}
+        shownCount={rows.length}
+        itemLabel={itemLabel}
         onPageChange={(pageIndex) => onPaginationChange((p) => ({ ...p, pageIndex }))}
         onPageSizeChange={(pageSize) => onPaginationChange({ pageIndex: 0, pageSize })}
       />

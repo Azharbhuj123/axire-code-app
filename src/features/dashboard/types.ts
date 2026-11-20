@@ -15,7 +15,7 @@ export interface DashboardSummary {
     series: { label: string; value: number }[]
   }
   attention: AttentionItem[]
-  upNext: { id: string; time: string; name: string; detail: string }[]
+  upNext: { id: string; time: string; name: string; detail: string; kind?: "visit" | "phone" | "virtual" }[]
   pulse: {
     leadConversionPercent: number
     activeProjects: number
