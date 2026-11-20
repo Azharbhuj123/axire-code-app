@@ -82,7 +82,7 @@ function RecordingAndTranscript({ call }: { call: CallDetail }) {
   )
 }
 
-function Summary({ call }: { call: CallDetail }) {
+function Summary({ call, timezone }: { call: CallDetail; timezone: string }) {
   const s = call.summary
   return (
     <Card className="gap-0 p-6">
@@ -97,9 +97,29 @@ function Summary({ call }: { call: CallDetail }) {
         <Field label="Property" value={s.property} />
         <Field label="Next action" value={s.nextAction} />
       </dl>
-      <Button nativeButton={false} render={<Link to="/leads" />} className="mt-6 w-[150px]">
-        Open lead profile
-      </Button>
+      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl bg-muted p-4">
+        {[
+          ["Caller", call.callerName],
+          ["Duration", formatDuration(call.durationSeconds)],
+          ["Handled by", handledByLabel[call.handledBy]],
+          ["Source", call.source],
+          ["Started", `${formatDate(call.startedAt, timezone)} · ${formatClock(call.startedAt, timezone)}`],
+          ["Outcome", call.outcome],
+        ].map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-[9px] font-semibold tracking-wide text-muted-foreground uppercase">{k}</dt>
+            <dd className="mt-1 text-xs font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-auto flex flex-wrap gap-3 pt-6">
+        <Button nativeButton={false} render={<Link to="/leads" />} className="w-[150px]">
+          Open lead profile
+        </Button>
+        <Button variant="secondary" nativeButton={false} render={<Link to="/calendar" />} className="w-[150px]">
+          Book appointment
+        </Button>
+      </div>
     </Card>
   )
 }
@@ -147,9 +167,9 @@ export default function CallDetailPage() {
           <p className="mt-1.5 text-xs text-muted-foreground">
             {formatDate(call.startedAt, timezone)} · {formatClock(call.startedAt, timezone)} · {formatDuration(call.durationSeconds)} · {call.source}
           </p>
-          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.83fr)_minmax(0,1fr)]">
+          <div className="mt-5 grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.83fr)_minmax(0,1fr)]">
             <RecordingAndTranscript call={call} />
-            <Summary call={call} />
+            <Summary call={call} timezone={timezone} />
           </div>
         </>
       )}

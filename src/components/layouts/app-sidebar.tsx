@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
@@ -10,12 +10,14 @@ import { navSections } from "@/app/config/navigation"
 import { env } from "@/app/config/env"
 import { useAppSelector } from "@/app/store/hooks"
 import { selectUser } from "@/store/slices/auth-slice"
+import { selectIsOnboardingComplete } from "@/store/slices/onboarding-slice"
 import { WorkspaceSelector } from "./workspace-selector"
 
 export function AppSidebar() {
   const user = useAppSelector(selectUser)
+  const setupDone = useAppSelector(selectIsOnboardingComplete)
   const sections = navSections
-    .map((s) => ({ ...s, items: s.items.filter((i) => !i.roles || (user && i.roles.includes(user.role))) }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => (!i.roles || (user && i.roles.includes(user.role))) && !(i.setupOnly && setupDone)) }))
     .filter((s) => s.items.length > 0)
 
   return (
@@ -63,7 +65,7 @@ export function AppSidebar() {
             <p className="text-[10px] text-muted-foreground">Sample data · No live connections</p>
           </>
         )}
-        <a href="#" className="mt-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">Help &amp; support&nbsp; ↗</a>
+        <Link to="/support" className="mt-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">Help &amp; support&nbsp; →</Link>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

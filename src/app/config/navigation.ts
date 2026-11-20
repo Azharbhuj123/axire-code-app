@@ -7,6 +7,8 @@ export interface NavItem {
   badge?: string
   /** Roles allowed to see this item. Omit for everyone. UI hint only: the API must enforce access. */
   roles?: string[]
+  /** Shown only while the account is still being set up; hidden once onboarding is complete. */
+  setupOnly?: boolean
 }
 
 export interface NavSection {
@@ -48,7 +50,7 @@ export const navSections: NavSection[] = [
     items: [
       { title: "Integrations", to: "/integrations", icon: "link" },
       { title: "Business settings", to: "/settings", icon: "settings" },
-      { title: "Getting started", to: "/getting-started", icon: "check" },
+      { title: "Getting started", to: "/getting-started", icon: "check", setupOnly: true },
     ],
   },
 ]

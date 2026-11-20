@@ -6,6 +6,7 @@ import { ErrorBoundary } from "@/components/shared/error-boundary"
 import { RouteFallback } from "@/components/shared/route-fallback"
 import { AppSidebar } from "./app-sidebar"
 import { ModuleTabs } from "./module-tabs"
+import { SupportWidget } from "@/features/support/components/support-widget"
 import { Topbar } from "./topbar"
 
 /**
@@ -29,6 +30,7 @@ export default function AppLayout() {
             </ErrorBoundary>
           </div>
         </ScrollArea>
+        <SupportWidget />
       </SidebarInset>
     </SidebarProvider>
   )

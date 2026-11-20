@@ -43,6 +43,8 @@ const ReviewRequestPage = lazy(() => import("@/features/reviews/components/revie
 const AnalyticsPage = lazy(() => import("@/features/analytics/components/analytics-page"))
 const IntegrationsPage = lazy(() => import("@/features/integrations/components/integrations-page"))
 const SettingsPage = lazy(() => import("@/features/settings/components/settings-page"))
+const SupportPage = lazy(() => import("@/features/support/components/support-page"))
+const ArticlePage = lazy(() => import("@/features/support/components/article-page"))
 const CallDetailPage = lazy(() => import("@/features/call-history/components/call-detail-page"))
 const DashboardPage = lazy(() => import("@/features/dashboard/components/dashboard-page"))
 
@@ -136,6 +138,8 @@ const router = createBrowserRouter([
                   ["/business-profile", <Navigate to="/settings" replace />],
                   ["/team", <Navigate to="/settings?tab=team" replace />],
                   ["/billing", <Navigate to="/settings?tab=billing" replace />],
+                  ["/support", <SupportPage />],
+                  ["/support/articles/:articleId", <ArticlePage />],
                   ["/contracts", <ContractsPage />],
                   ["/contracts/:contractId/sign", <SignContractPage />],
                 ] as const

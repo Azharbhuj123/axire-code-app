@@ -119,7 +119,7 @@ export function UserMenu() {
 
         <DropdownMenuSeparator />
         <Section>
-          <DropdownMenuItem className="h-9 cursor-pointer gap-3 rounded-lg px-2.5 text-xs" render={<a href="mailto:support@axirecode.com" />}>
+          <DropdownMenuItem className="h-9 cursor-pointer gap-3 rounded-lg px-2.5 text-xs" render={<Link to="/support" />}>
             <Icon name="mail" />
             Help & support
           </DropdownMenuItem>
