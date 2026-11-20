@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react"
-import { createBrowserRouter, Navigate, RouterProvider, useRouteError } from "react-router-dom"
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError } from "react-router-dom"
+import { RouteMeta } from "@/app/seo/route-meta-tags"
 import AppLayout from "@/components/layouts/app-layout"
 import { NotFoundPage } from "@/components/shared/not-found-page"
 import { ErrorState } from "@/components/shared/error-state"
@@ -64,8 +65,16 @@ function RouteError() {
 
 const withSuspense = (el: React.ReactNode) => <Suspense fallback={<RouteFallback />}>{el}</Suspense>
 
+const RootLayout = () => (
+  <>
+    <RouteMeta />
+    <Outlet />
+  </>
+)
+
 const router = createBrowserRouter([
   {
+    element: <RootLayout />,
     errorElement: <RouteError />,
     children: [
       { element: <PublicOnlyRoute />, children: [{ path: "/login", element: withSuspense(<LoginPage />) }] },
