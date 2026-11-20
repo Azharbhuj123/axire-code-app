@@ -16,6 +16,8 @@ export class ApiError extends Error {
 type Query = Record<string, string | number | boolean | null | undefined>
 
 export interface RequestOptions extends Omit<RequestInit, "body" | "method"> {
+  /** "json" (default) fails if the server answers with something else, e.g. an HTML error page. Use "blob" for downloads. */
+  responseType?: "json" | "blob"
   query?: Query
   body?: unknown
 }
@@ -42,7 +44,7 @@ function buildUrl(path: string, query?: Query) {
   return url.toString()
 }
 
-async function request<T>(method: string, path: string, { query, body, headers, ...init }: RequestOptions = {}): Promise<T> {
+async function request<T>(method: string, path: string, { query, body, headers, responseType = "json", ...init }: RequestOptions = {}): Promise<T> {
   const h = new Headers(headers)
   const token = getToken()
   if (token) h.set("Authorization", `Bearer ${token}`)
@@ -70,8 +72,10 @@ async function request<T>(method: string, path: string, { query, body, headers, 
   }
 
   if (res.status === 204) return undefined as T
+  if (responseType === "blob") return res.blob() as Promise<T>
   const type = res.headers.get("content-type") ?? ""
-  return (type.includes("json") ? res.json() : res.blob()) as Promise<T>
+  if (!type.includes("json")) throw new ApiError(res.status, "The server returned an unexpected response.")
+  return res.json() as Promise<T>
 }
 
 // Pass `signal` (TanStack Query provides one) to support cancellation.

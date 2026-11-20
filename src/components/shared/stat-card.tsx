@@ -1,14 +1,27 @@
 import type { ReactNode } from "react"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Icon, type IconName } from "@/components/shared/icon"
+
+interface Props {
+  label: string
+  value?: ReactNode
+  detail?: ReactNode
+  /** Top-right glyph. */
+  icon?: IconName
+  isLoading?: boolean
+}
 
 /** Figma: Data / Metric card. */
-export function StatCard({ label, value, detail, isLoading }: { label: string; value?: ReactNode; detail?: ReactNode; isLoading?: boolean }) {
+export function StatCard({ label, value, detail, icon, isLoading }: Props) {
   return (
-    <Card className="gap-3 p-5">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      {isLoading ? <Skeleton className="h-8 w-24" /> : <p className="text-[32px] leading-10 font-semibold">{value}</p>}
-      {detail && <p className="text-[11px] text-success">{detail}</p>}
+    <Card className="gap-0 p-5">
+      <div className="flex items-start justify-between">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        {icon && <Icon name={icon} />}
+      </div>
+      {isLoading ? <Skeleton className="mt-3 h-8 w-24" /> : <p className="mt-3 text-[29px] leading-9 font-semibold">{value}</p>}
+      {isLoading ? <Skeleton className="mt-3 h-3 w-40" /> : detail && <p className="mt-3 text-[11px] font-medium text-success">{detail}</p>}
     </Card>
   )
 }

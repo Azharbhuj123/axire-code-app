@@ -42,7 +42,7 @@ const router = createBrowserRouter([
             element: <AppLayout />,
             handle: { crumb: "Workspace" } satisfies RouteHandle,
             children: [
-              { index: true, handle: { crumb: "Overview" } satisfies RouteHandle, element: withSuspense(<DashboardPage />) },
+              { index: true, handle: { crumb: "Overview", moduleTabs: false } satisfies RouteHandle, element: withSuspense(<DashboardPage />) },
               { path: "/getting-started", handle: { crumb: "Overview", moduleTabs: false } satisfies RouteHandle, element: withSuspense(<GettingStartedPage />) },
               // Every other page in the module map; placeholders until its feature module exists.
               ...moduleGroups.flatMap((g) =>
