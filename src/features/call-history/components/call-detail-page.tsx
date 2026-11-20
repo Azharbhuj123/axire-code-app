@@ -13,7 +13,6 @@ import { formatClock, formatDate, formatDuration } from "@/utils/format"
 import { cn } from "@/lib/utils"
 import { useCall } from "../api/get-calls"
 import { handledByLabel, type CallDetail } from "../types"
-import { CallStatusTabs } from "./call-status-tabs"
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -63,10 +62,10 @@ function RecordingAndTranscript({ call }: { call: CallDetail }) {
         <p className="text-[10px] text-muted-foreground">Audio not connected · Scripted transcript preview</p>
       </div>
 
-      <hr className="my-6 border-border" />
+      <hr className="my-5 border-border" />
 
       <h2 className="text-base font-semibold">Conversation transcript</h2>
-      <ol className="mt-6 space-y-5">
+      <ol className="mt-4 space-y-3">
         {call.transcript.map((line, i) => {
           const isAi = line.speaker === "ai"
           return (
@@ -90,15 +89,15 @@ function Summary({ call }: { call: CallDetail }) {
       <Badge variant="success" className="h-[25px] w-fit text-[10px] uppercase">
         AI-generated summary
       </Badge>
-      <h2 className="mt-6 text-[23px] leading-8 font-semibold tracking-tight">{s.headline}</h2>
-      <p className="mt-4 text-[13px] leading-5 text-muted-foreground">{s.body}</p>
-      <dl className="mt-8 space-y-5">
+      <h2 className="mt-4 text-[22px] leading-8 font-semibold tracking-tight">{s.headline}</h2>
+      <p className="mt-3 text-[13px] leading-5 text-muted-foreground">{s.body}</p>
+      <dl className="mt-6 space-y-4">
         <Field label="Service" value={s.service} />
         <Field label="Urgency" value={s.urgency} />
         <Field label="Property" value={s.property} />
         <Field label="Next action" value={s.nextAction} />
       </dl>
-      <Button nativeButton={false} render={<Link to="/leads" />} className="mt-10 w-[150px]">
+      <Button nativeButton={false} render={<Link to="/leads" />} className="mt-6 w-[150px]">
         Open lead profile
       </Button>
     </Card>
@@ -114,9 +113,7 @@ export default function CallDetailPage() {
   return (
     <>
       <PageHeader title="Call detail" description="Every conversation, captured." actions={<BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />} />
-      <CallStatusTabs />
-
-      <div className="mb-8 flex flex-wrap items-center gap-4">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <Button variant="secondary" className="w-[150px]" nativeButton={false} render={<Link to="/call-history" />}>
           ← All calls
         </Button>
@@ -147,10 +144,10 @@ export default function CallDetailPage() {
           <h2 className="text-[25px] leading-8 font-semibold tracking-tight">
             {call.callerName} · {call.phone}
           </h2>
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {formatDate(call.startedAt, timezone)} · {formatClock(call.startedAt, timezone)} · {formatDuration(call.durationSeconds)} · {call.source}
           </p>
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.83fr)_minmax(0,1fr)]">
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.83fr)_minmax(0,1fr)]">
             <RecordingAndTranscript call={call} />
             <Summary call={call} />
           </div>

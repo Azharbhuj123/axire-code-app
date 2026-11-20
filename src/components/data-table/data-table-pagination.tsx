@@ -14,6 +14,8 @@ interface Props {
 
 /** 1 … 4 5 6 … 12, always showing the first, last and the pages around the current one. */
 function pageList(current: number, last: number): (number | "gap")[] {
+  // Few pages: show them all, as in the design.
+  if (last <= 6) return Array.from({ length: last + 1 }, (_, i) => i)
   const pages = new Set([0, last, current - 1, current, current + 1].filter((p) => p >= 0 && p <= last))
   const sorted = [...pages].sort((a, b) => a - b)
   const out: (number | "gap")[] = []

@@ -12,6 +12,19 @@ import { ProtectedRoute, PublicOnlyRoute } from "./protected-route"
 const LoginPage = lazy(() => import("@/features/authentication/components/login-page"))
 const DesignSystemPage = lazy(() => import("@/features/design-system/design-system-page"))
 const GettingStartedPage = lazy(() => import("@/features/onboarding/components/getting-started-page"))
+const AiReceptionistPage = lazy(() => import("@/features/ai-receptionist/components/ai-receptionist-page"))
+const AgentConfigurationPage = lazy(() => import("@/features/ai-receptionist/components/agent-configuration-page"))
+const TestResponsePage = lazy(() => import("@/features/ai-receptionist/components/test-response-page"))
+const VoiceSettingsPage = lazy(() => import("@/features/ai-receptionist/components/voice-settings-page"))
+const ConversationsPage = lazy(() => import("@/features/conversations/components/conversations-page"))
+const CallHistoryPage = lazy(() => import("@/features/call-history/components/call-history-page"))
+const LeadsPage = lazy(() => import("@/features/leads/components/leads-page"))
+const LeadProfilePage = lazy(() => import("@/features/leads/components/lead-profile-page"))
+const CustomersPage = lazy(() => import("@/features/customers/components/customers-page"))
+const CustomerProfilePage = lazy(() => import("@/features/customers/components/customer-profile-page"))
+const CustomerPropertiesPage = lazy(() => import("@/features/customers/components/customer-sub-pages").then((m) => ({ default: m.CustomerPropertiesPage })))
+const CustomerInsightsPage = lazy(() => import("@/features/customers/components/customer-sub-pages").then((m) => ({ default: m.CustomerInsightsPage })))
+const CallDetailPage = lazy(() => import("@/features/call-history/components/call-detail-page"))
 const DashboardPage = lazy(() => import("@/features/dashboard/components/dashboard-page"))
 
 function RouteError() {
@@ -44,10 +57,39 @@ const router = createBrowserRouter([
             children: [
               { index: true, handle: { crumb: "Overview", moduleTabs: false } satisfies RouteHandle, element: withSuspense(<DashboardPage />) },
               { path: "/getting-started", handle: { crumb: "Overview", moduleTabs: false } satisfies RouteHandle, element: withSuspense(<GettingStartedPage />) },
+              ...(
+                [
+                  ["/ai-receptionist", <AiReceptionistPage />],
+                  ["/ai-receptionist/configuration", <AgentConfigurationPage />],
+                  ["/ai-receptionist/test", <TestResponsePage />],
+                  ["/voice-agent", <VoiceSettingsPage />],
+                  ["/conversations", <ConversationsPage />],
+                  ["/call-history", <CallHistoryPage />],
+                  ["/call-history/:callId", <CallDetailPage />],
+                ] as const
+              ).map(([path, page]) => ({
+                path,
+                handle: { crumb: "AI & Communication", moduleTabs: false } satisfies RouteHandle,
+                element: withSuspense(page),
+              })),
+              ...(
+                [
+                  ["/leads", <LeadsPage />],
+                  ["/leads/:leadId", <LeadProfilePage />],
+                  ["/customers", <CustomersPage />],
+                  ["/customers/properties", <CustomerPropertiesPage />],
+                  ["/customers/insights", <CustomerInsightsPage />],
+                  ["/customers/:customerId", <CustomerProfilePage />],
+                ] as const
+              ).map(([path, page]) => ({
+                path,
+                handle: { crumb: "Customer Management", moduleTabs: false } satisfies RouteHandle,
+                element: withSuspense(page),
+              })),
               // Every other page in the module map; placeholders until its feature module exists.
               ...moduleGroups.flatMap((g) =>
                 g.pages
-                  .filter((p) => p.path !== "/" && p.path !== "/getting-started")
+                  .filter((p) => !["/", "/getting-started", "/ai-receptionist", "/call-history", "/voice-agent", "/conversations", "/leads", "/customers"].includes(p.path))
                   .map((p) => ({ path: p.path, handle: { crumb: g.label } satisfies RouteHandle, element: <ComingSoonPage title={p.title} /> })),
               ),
               { path: "*", element: <NotFoundPage /> },

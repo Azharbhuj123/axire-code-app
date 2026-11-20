@@ -20,7 +20,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export function ConversationPreview({ call, isLoading }: { call?: AiOverview["recentCall"]; isLoading?: boolean }) {
   const [timezone] = useBusinessTimezone()
   return (
-    <Card className="gap-0 p-6">
+    <Card className="h-full gap-0 p-6">
       <h3 className="text-base font-semibold">A conversation that becomes a job</h3>
 
       {isLoading ? (
@@ -46,7 +46,7 @@ export function ConversationPreview({ call, isLoading }: { call?: AiOverview["re
           </Link>
           <p className="mt-1.5 text-xs text-muted-foreground">{call.subject}</p>
 
-          <div className="mt-6 space-y-3.5">
+          <div className="mt-8 space-y-4">
             <p className="max-w-[88%] rounded-xl bg-muted px-4 py-4 text-[13px] leading-5">“{call.customerMessage}”</p>
             <p className="ml-auto max-w-[88%] rounded-xl bg-accent px-4 py-4 text-[13px] leading-5">“{call.aiResponse}”</p>
           </div>
@@ -54,7 +54,7 @@ export function ConversationPreview({ call, isLoading }: { call?: AiOverview["re
           <Badge variant="success" className="mt-6 h-[25px] text-[10px]">
             AI-extracted details
           </Badge>
-          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">
+          <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6">
             <Field label="Service">
               <span className="text-[13px] font-medium">{call.details.service}</span>
             </Field>
@@ -69,9 +69,11 @@ export function ConversationPreview({ call, isLoading }: { call?: AiOverview["re
               </Field>
             </div>
           </dl>
-          <Button nativeButton={false} render={<Link to="/leads" />} className="mt-8 w-[150px]">
-            Open lead profile
-          </Button>
+          <div className="mt-auto pt-8">
+            <Button nativeButton={false} render={<Link to="/leads" />} className="w-[150px]">
+              Open lead profile
+            </Button>
+          </div>
         </>
       )}
     </Card>
