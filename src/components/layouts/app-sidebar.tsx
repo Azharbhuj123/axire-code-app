@@ -25,26 +25,26 @@ export function AppSidebar() {
         <img src={mark} alt="Axirecode" className="hidden size-10 object-contain group-data-[collapsible=icon]:block" />
         <WorkspaceSelector organization={user?.organization} />
       </SidebarHeader>
-      <SidebarContent className="gap-0 px-2">
+      <SidebarContent className="gap-0 px-2 group-data-[collapsible=icon]:px-0">
         {sections.map((section) => (
-          <SidebarGroup key={section.label} className="p-1">
+          <SidebarGroup key={section.label} className="p-1 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:py-1">
             <SidebarGroupLabel className="h-6 px-3 text-[9px] font-semibold tracking-wide text-muted-foreground uppercase">
               {section.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">
+              <SidebarMenu className="gap-0.5 group-data-[collapsible=icon]:items-center">
                 {section.items.map((item) => (
                   <SidebarMenuItem key={item.to}>
-                    <NavLink to={item.to} end={item.to === "/"}>
+                    <NavLink to={item.to} end={item.to === "/"} className="block cursor-pointer group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
                       {({ isActive }) => (
                         <SidebarMenuButton
                           isActive={isActive}
                           tooltip={item.title}
                           render={<span />}
-                          className="h-[34px] gap-2.5 rounded-lg px-3 text-xs font-medium"
+                          className="h-[34px] cursor-pointer gap-2.5 rounded-lg px-3 text-xs font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
                         >
                           <Icon name={item.icon} />
-                          <span>{item.title}</span>
+                          <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                           {item.badge && <span className="ml-auto text-[10px] font-semibold text-muted-foreground">{item.badge}</span>}
                         </SidebarMenuButton>
                       )}
