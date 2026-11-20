@@ -14,6 +14,8 @@ import { DEV_CREDENTIALS } from "../api/dev-login"
 import { loginSchema, type LoginValues } from "../schemas"
 import { useLogin } from "../api/login"
 
+const DEMO = import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true"
+
 export default function LoginPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -25,7 +27,7 @@ export default function LoginPage() {
     setError,
     setValue,
     formState: { errors },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: import.meta.env.DEV ? DEV_CREDENTIALS : undefined })
+  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: DEMO ? DEV_CREDENTIALS : undefined })
 
   const onSubmit = (values: LoginValues) =>
     login.mutate(values, {
@@ -39,7 +41,7 @@ export default function LoginPage() {
             if (k === "email" || k === "password") setError(k, { message: msgs[0] })
           }
         }
-        setError("root", { message: e.message })
+        setError("root", { message: e.message || "We couldn’t reach the server. Check your connection and try again." })
       },
     })
 
@@ -80,7 +82,7 @@ export default function LoginPage() {
           <h1 className="mt-10 text-[30px] leading-9 font-semibold tracking-tight">Welcome back</h1>
           <p className="mt-2 text-sm text-muted-foreground">Sign in to run today’s calls, jobs and payments.</p>
 
-          {import.meta.env.DEV && (
+          {DEMO && (
             <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs leading-5 text-muted-foreground">
               <p><span className="font-semibold text-foreground">Demo account</span><br />{DEV_CREDENTIALS.email} / {DEV_CREDENTIALS.password}</p>
               <Button type="button" variant="secondary" size="sm" onClick={() => { setValue("email", DEV_CREDENTIALS.email, { shouldValidate: true }); setValue("password", DEV_CREDENTIALS.password, { shouldValidate: true }) }}>Fill demo details</Button>

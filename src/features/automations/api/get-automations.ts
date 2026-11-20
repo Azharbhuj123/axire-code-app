@@ -6,7 +6,7 @@ import type { FollowUp, Workflow, WorkflowRun } from "../types"
 
 /** Token issued by the development demo login (features/authentication/api/dev-login.ts). */
 const DEV_DEMO_TOKEN = "dev-token"
-const isDemo = (token: string | null) => import.meta.env.DEV && token === DEV_DEMO_TOKEN
+const isDemo = (token: string | null) => (import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN
 const demo = () => import("./demo-data")
 
 export const automationKeys = { all: ["automations"] as const, workflows: ["automations", "workflows"] as const, runs: ["automations", "runs"] as const, run: (id: string) => ["automations", "run", id] as const, followUps: ["automations", "follow-ups"] as const }

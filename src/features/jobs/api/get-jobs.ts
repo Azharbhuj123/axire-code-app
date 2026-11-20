@@ -6,7 +6,7 @@ import type { Job, JobStatus, NewJobInput, TaskInput } from "../types"
 
 /** Token issued by the development demo login (features/authentication/api/dev-login.ts). */
 const DEV_DEMO_TOKEN = "dev-token"
-const isDemo = (token: string | null) => import.meta.env.DEV && token === DEV_DEMO_TOKEN
+const isDemo = (token: string | null) => (import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN
 
 export const jobKeys = { all: ["jobs"] as const, list: ["jobs", "list"] as const, detail: (id: string) => ["jobs", "detail", id] as const }
 

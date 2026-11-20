@@ -6,7 +6,7 @@ import type { Customer, CustomersPage, CustomersQuery, NewCustomerInput } from "
 
 /** Token issued by the development demo login (features/authentication/api/dev-login.ts). */
 const DEV_DEMO_TOKEN = "dev-token"
-const isDemo = (token: string | null) => import.meta.env.DEV && token === DEV_DEMO_TOKEN
+const isDemo = (token: string | null) => (import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN
 
 export const customerKeys = { all: ["customers"] as const, list: (q: CustomersQuery) => ["customers", "list", q] as const, detail: (id: string) => ["customers", "detail", id] as const }
 

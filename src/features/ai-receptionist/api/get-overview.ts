@@ -13,7 +13,7 @@ export function useAiOverview() {
     queryKey: ["ai-receptionist", "overview"],
     queryFn: async ({ signal }): Promise<AiOverview> => {
       // Development only: the demo session has no backend, so it gets sample data.
-      if (import.meta.env.DEV && token === DEV_DEMO_TOKEN) return (await import("./demo-data")).demoOverview()
+      if ((import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN) return (await import("./demo-data")).demoOverview()
       return api.get<AiOverview>("/ai-receptionist/overview", { signal })
     },
     staleTime: 30_000,

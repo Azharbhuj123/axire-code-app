@@ -9,7 +9,7 @@ const DEV_DEMO_TOKEN = "dev-token"
 
 export const leadKeys = { all: ["leads"] as const, list: ["leads", "list"] as const, detail: (id: string) => ["leads", "detail", id] as const }
 
-const isDemo = (token: string | null) => import.meta.env.DEV && token === DEV_DEMO_TOKEN
+const isDemo = (token: string | null) => (import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN
 
 export function useLeads() {
   const token = useAppSelector(selectToken)

@@ -15,7 +15,7 @@ export function useDashboardSummary() {
     queryKey: dashboardKeys.summary,
     queryFn: async ({ signal }): Promise<DashboardSummary> => {
       // Development only: the demo session has no backend, so it gets sample data.
-      if (import.meta.env.DEV && token === DEV_DEMO_TOKEN) return (await import("./demo-data")).demoDashboard
+      if ((import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN) return (await import("./demo-data")).demoDashboard
       return api.get<DashboardSummary>("/dashboard/summary", { signal })
     },
     staleTime: 30_000,

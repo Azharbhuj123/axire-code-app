@@ -11,7 +11,7 @@ export interface LoginResponse {
 
 export const useLogin = () =>
   useMutation({ mutationFn: async (values: LoginValues) => {
-      if (import.meta.env.DEV) {
+      if (import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") {
         const dev = devLogin(values)
         if (dev) return dev
       }

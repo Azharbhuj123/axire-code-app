@@ -18,7 +18,7 @@ export function useCalls(query: CallsQuery) {
     queryKey: callKeys.list(query),
     queryFn: async ({ signal }): Promise<CallsPage> => {
       // Development only: the demo session has no backend, so it gets sample data.
-      if (import.meta.env.DEV && token === DEV_DEMO_TOKEN) return (await import("./demo-data")).queryDemoCalls(query)
+      if ((import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN) return (await import("./demo-data")).queryDemoCalls(query)
       return api.get<CallsPage>("/calls", { query: { ...query }, signal })
     },
     // Keep the previous page on screen while the next one loads.
@@ -33,7 +33,7 @@ export function useCall(id: string | undefined) {
     queryKey: callKeys.detail(id ?? ""),
     enabled: Boolean(id),
     queryFn: async ({ signal }): Promise<CallDetail> => {
-      if (import.meta.env.DEV && token === DEV_DEMO_TOKEN) {
+      if ((import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && token === DEV_DEMO_TOKEN) {
         const call = (await import("./demo-data")).getDemoCall(id!)
         if (!call) throw new (await import("@/services/api/client")).ApiError(404, "Call not found")
         return call
