@@ -34,7 +34,7 @@ export function PipelineBoard({ leads, onMove }: { leads: Lead[]; onMove: (id: s
               setDraggingId(null)
               setOverStage(null)
             }}
-            className={cn("flex max-h-[max(20rem,calc(100svh-30rem))] w-[288px] shrink-0 flex-col rounded-2xl bg-black/[0.04] p-2 transition-colors", over && "bg-accent ring-2 ring-inset ring-primary")}
+            className={cn("flex max-h-[max(28rem,calc(100svh-26rem))] w-[288px] shrink-0 flex-col rounded-2xl bg-black/[0.04] p-2 transition-colors", over && "bg-accent ring-2 ring-inset ring-primary")}
           >
             <header className="flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-3">
               <h3 className="text-[13px] font-semibold">{stage.label}</h3>
@@ -42,7 +42,7 @@ export function PipelineBoard({ leads, onMove }: { leads: Lead[]; onMove: (id: s
               <span className="sr-only">{formatCurrency(total)}</span>
             </header>
             <p className="-mt-2 mb-3 px-2.5 text-[11px] text-muted-foreground">{formatCurrency(total)} in stage</p>
-            <div className="min-h-0 space-y-2.5 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="thin-scrollbar min-h-0 space-y-2.5 overflow-y-auto overscroll-contain pr-1">
               {items.map((l) => (
                 <LeadCard key={l.id} lead={l} dragging={draggingId === l.id} onMove={(s) => onMove(l.id, s)} onDragStart={() => setDraggingId(l.id)} onDragEnd={() => { setDraggingId(null); setOverStage(null) }} />
               ))}

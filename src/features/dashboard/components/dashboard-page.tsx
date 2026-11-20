@@ -105,7 +105,7 @@ export default function DashboardPage() {
             <AttentionCard items={data?.attention} isLoading={isLoading} />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid items-stretch gap-6 lg:grid-cols-2">
             <UpNextCard items={data?.upNext} isLoading={isLoading} />
             <PulseCard pulse={data?.pulse} isLoading={isLoading} />
           </div>
