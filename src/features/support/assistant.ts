@@ -51,7 +51,7 @@ export function suggestionsFor(pathname: string): string[] {
     ["/settings", ["How do I invite a team member?", "How do permissions work?"]],
     ["/reviews", ["How do I ask for a review?", "How do I reply to a review?"]],
   ]
-  return rules.find(([p]) => pathname.startsWith(p))?.[1] ?? ["How do I finish setting up?", "How do I configure my AI receptionist?"]
+  return rules.find(([p]) => pathname.startsWith(p))?.[1] ?? ["How do I finish setting up?", "How do I configure my AI receptionist?", "How do I book an appointment?", "How do I connect an integration?"]
 }
 
 const id = () => Math.random().toString(36).slice(2, 10)

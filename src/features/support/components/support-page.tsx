@@ -93,6 +93,11 @@ export default function SupportPage() {
             <Card className="gap-0 p-6">
               <h2 className="text-[22px] leading-7 font-semibold tracking-tight">How can we help?</h2>
               <label className="relative mt-4 block"><span className="sr-only">Search help articles</span><Icon name="search" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search help articles" className="h-11 w-full rounded-lg border border-transparent bg-muted pr-3 pl-10 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground" /></label>
+              <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-xs">
+                {[["Help articles", String(articles.length)], ["First reply", "≤ 4 business hours"], ["Platform status", "All systems operational"]].map(([k, v]) => (
+                  <div key={k}><dt className="text-[10px] text-muted-foreground">{k}</dt><dd className="mt-0.5 font-semibold">{v}</dd></div>
+                ))}
+              </dl>
               {q.trim() && (
                 <ul className="mt-4 divide-y divide-border">
                   {results.length === 0 && <li className="py-3 text-xs text-muted-foreground">No articles match “{q}”. Ask the assistant or contact support.</li>}
@@ -102,19 +107,32 @@ export default function SupportPage() {
             </Card>
             <div className="grid gap-4 sm:grid-cols-2">
               {cats.map((c) => (
-                <Card key={c} className="gap-0 p-5">
+                <Card key={c} className="gap-0 p-4">
                   <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-lg bg-accent text-success"><Icon name={categoryIcons[c] as IconName} size={18} /></span><h3 className="text-[14px] font-semibold">{c}</h3></div>
-                  <ul className="mt-3 space-y-1.5">
+                  <ul className="mt-2.5 space-y-1">
                     {articles.filter((a) => a.category === c).map((a) => <li key={a.id}><Link to={`/support/articles/${a.id}`} className="block cursor-pointer text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">{a.title}</Link></li>)}
                   </ul>
                 </Card>
               ))}
             </div>
           </div>
-          <Card className="sticky top-4 gap-0 overflow-hidden p-0">
+          <div className="space-y-5 xl:sticky xl:top-4">
+          <Card className="gap-0 overflow-hidden p-0">
             <header className="flex items-center gap-3 bg-inverse px-5 py-4 text-inverse-foreground"><span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"><Icon name="spark" size={18} /></span><div><p className="text-[14px] font-semibold">Axire assistant</p><p className="text-[10px] text-inverse-foreground/70">Instant answers about your platform</p></div></header>
-            <AssistantChat className="h-[540px]" />
+            <AssistantChat className="h-[430px]" />
           </Card>
+          <Card className="gap-0 p-5">
+            <h3 className="text-[14px] font-semibold">Popular articles</h3>
+            <ul className="mt-3 space-y-1.5">
+              {articles.filter((a) => a.popular).slice(0, 5).map((a) => <li key={a.id}><Link to={`/support/articles/${a.id}`} className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"><Icon name="document" size={13} />{a.title}</Link></li>)}
+            </ul>
+          </Card>
+          <Card className="gap-0 p-5">
+            <h3 className="text-[14px] font-semibold">Still stuck?</h3>
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">A person reads every request and replies within 4 business hours.</p>
+            <Button variant="secondary" size="sm" className="mt-3 w-fit" onClick={() => setContacting(true)}>Contact support</Button>
+          </Card>
+          </div>
         </div>
       ) : tab === "requests" ? (
         error ? <ErrorState title="We couldn’t load your requests" description="Check your connection and try again." details={error.message} onRetry={() => void refetch()} /> : isLoading ? <Skeleton className="h-48" /> : !tickets || tickets.length === 0 ? (
