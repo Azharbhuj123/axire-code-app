@@ -1,41 +1,67 @@
 import { NavLink } from "react-router-dom"
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar"
-import { navItems } from "@/app/config/navigation"
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
+} from "@/components/ui/sidebar"
+import { Icon } from "@/components/shared/icon"
+import logo from "@/assets/brand/axirecode-logo.png"
+import { navSections } from "@/app/config/navigation"
+import { env } from "@/app/config/env"
 import { useAppSelector } from "@/app/store/hooks"
 import { selectUser } from "@/store/slices/auth-slice"
-import { UserMenu } from "./user-menu"
+import { WorkspaceSelector } from "./workspace-selector"
 
 export function AppSidebar() {
   const user = useAppSelector(selectUser)
-  const items = navItems.filter((i) => !i.roles || (user && i.roles.includes(user.role)))
+  const sections = navSections
+    .map((s) => ({ ...s, items: s.items.filter((i) => !i.roles || (user && i.roles.includes(user.role))) }))
+    .filter((s) => s.items.length > 0)
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <div className="px-2 py-1 text-lg font-semibold group-data-[collapsible=icon]:hidden">Axire</div>
+      <SidebarHeader className="gap-4 p-4">
+        <img src={logo} alt="Axirecode" className="h-[53px] w-full object-contain object-left group-data-[collapsible=icon]:hidden" />
+        <WorkspaceSelector organization={user?.organization} />
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <NavLink to={item.to} end={item.to === "/"}>
-                    {({ isActive }) => (
-                      <SidebarMenuButton isActive={isActive} tooltip={item.title} render={<span />}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </SidebarMenuButton>
-                    )}
-                  </NavLink>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent className="gap-0 px-2">
+        {sections.map((section) => (
+          <SidebarGroup key={section.label} className="p-1">
+            <SidebarGroupLabel className="h-6 px-3 text-[9px] font-semibold tracking-wide text-muted-foreground uppercase">
+              {section.label}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {section.items.map((item) => (
+                  <SidebarMenuItem key={item.to}>
+                    <NavLink to={item.to} end={item.to === "/"}>
+                      {({ isActive }) => (
+                        <SidebarMenuButton
+                          isActive={isActive}
+                          tooltip={item.title}
+                          render={<span />}
+                          className="h-[34px] gap-2.5 rounded-lg px-3 text-xs font-medium"
+                        >
+                          <Icon name={item.icon} />
+                          <span>{item.title}</span>
+                          {item.badge && <span className="ml-auto text-[10px] font-semibold text-muted-foreground">{item.badge}</span>}
+                        </SidebarMenuButton>
+                      )}
+                    </NavLink>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
-      <SidebarFooter>
-        <UserMenu />
+      <SidebarFooter className="gap-1 border-t border-border p-4 group-data-[collapsible=icon]:hidden">
+        {env.demoMode && (
+          <>
+            <p className="text-[11px] font-semibold text-success">●&nbsp; Demo workspace</p>
+            <p className="text-[10px] text-muted-foreground">Sample data · No live connections</p>
+          </>
+        )}
+        <a href="#" className="mt-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">Help &amp; support&nbsp; ↗</a>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

@@ -1,5 +1,6 @@
 import { Fragment } from "react"
 import { Link, useMatches } from "react-router-dom"
+import { Icon } from "@/components/shared/icon"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 
 export interface RouteHandle {
@@ -16,12 +17,12 @@ export function Breadcrumbs() {
 
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="gap-1 text-xs sm:gap-1">
         {crumbs.map((c, i) => (
           <Fragment key={c.to}>
-            {i > 0 && <BreadcrumbSeparator />}
+            {i > 0 && <BreadcrumbSeparator><Icon name="chevron" size={14} /></BreadcrumbSeparator>}
             <BreadcrumbItem>
-              {i === crumbs.length - 1 ? <BreadcrumbPage>{c.label}</BreadcrumbPage> : <BreadcrumbLink render={<Link to={c.to} />}>{c.label}</BreadcrumbLink>}
+              {i === crumbs.length - 1 ? <BreadcrumbPage className="text-xs font-medium">{c.label}</BreadcrumbPage> : <BreadcrumbLink render={<Link to={c.to} />}>{c.label}</BreadcrumbLink>}
             </BreadcrumbItem>
           </Fragment>
         ))}

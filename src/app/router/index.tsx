@@ -3,9 +3,12 @@ import { createBrowserRouter, Link, RouterProvider, useRouteError } from "react-
 import AppLayout from "@/components/layouts/app-layout"
 import { RouteFallback } from "@/components/shared/route-fallback"
 import type { RouteHandle } from "@/components/layouts/breadcrumbs"
+import { navItems } from "@/app/config/navigation"
+import { ComingSoonPage } from "@/components/shared/coming-soon-page"
 import { ProtectedRoute, PublicOnlyRoute } from "./protected-route"
 
 const LoginPage = lazy(() => import("@/features/authentication/components/login-page"))
+const DesignSystemPage = lazy(() => import("@/features/design-system/design-system-page"))
 const DashboardPage = lazy(() => import("@/features/dashboard/components/dashboard-page"))
 
 function RouteError() {
@@ -43,11 +46,21 @@ const router = createBrowserRouter([
         children: [
           {
             element: <AppLayout />,
-            handle: { crumb: "Home" } satisfies RouteHandle,
-            children: [{ index: true, handle: { crumb: "Dashboard" } satisfies RouteHandle, element: <DashboardPage /> }],
+            handle: { crumb: "Workspace" } satisfies RouteHandle,
+            children: [
+              { index: true, handle: { crumb: "Overview" } satisfies RouteHandle, element: withSuspense(<DashboardPage />) },
+              // Sections in the nav that have no feature module yet.
+              ...navItems
+                .filter((i) => i.to !== "/")
+                .map((i) => ({ path: i.to, handle: { crumb: i.title } satisfies RouteHandle, element: <ComingSoonPage title={i.title} /> })),
+            ],
           },
         ],
       },
+      // Visual reference for the design system; development builds only.
+      ...(import.meta.env.DEV
+        ? [{ element: <AppLayout />, children: [{ path: "/design-system", handle: { crumb: "Design system" } satisfies RouteHandle, element: <DesignSystemPage /> }] }]
+        : []),
       { path: "*", element: <NotFound /> },
     ],
   },

@@ -6,6 +6,8 @@ export interface SessionUser {
   name: string
   role: string
   organizationId: string
+  /** Shown in the workspace selector when provided by the API. */
+  organization?: { name: string; location?: string; plan?: string }
 }
 
 interface AuthState {

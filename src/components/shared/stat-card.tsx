@@ -1,15 +1,14 @@
 import type { ReactNode } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
-export function StatCard({ label, value, icon, isLoading }: { label: string; value?: ReactNode; icon?: ReactNode; isLoading?: boolean }) {
+/** Figma: Data / Metric card. */
+export function StatCard({ label, value, detail, isLoading }: { label: string; value?: ReactNode; detail?: ReactNode; isLoading?: boolean }) {
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        {icon}
-      </CardHeader>
-      <CardContent>{isLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-semibold">{value}</div>}</CardContent>
+    <Card className="gap-3 p-5">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      {isLoading ? <Skeleton className="h-8 w-24" /> : <p className="text-[32px] leading-10 font-semibold">{value}</p>}
+      {detail && <p className="text-[11px] text-success">{detail}</p>}
     </Card>
   )
 }
