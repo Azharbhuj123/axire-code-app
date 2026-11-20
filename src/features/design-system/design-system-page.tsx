@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { RecordRow } from "@/components/shared/record-row"
 import { StatCard } from "@/components/shared/stat-card"
 import { toast } from "@/components/ui/toast"
+import { CredentialsDemo } from "./credentials-demo"
 import { LifecycleFlow } from "@/components/shared/lifecycle-flow"
 import { customerLifecycle } from "@/app/config/lifecycle"
 import { LeadSourcesChart } from "@/features/dashboard/components/lead-sources-chart"
@@ -89,6 +90,10 @@ export default function DesignSystemPage() {
         </div>
       </Section>
 
+      <Section title="Phone & password inputs">
+        <CredentialsDemo />
+      </Section>
+
       <Section title="Badges">
         <div className="flex flex-wrap gap-3">
           <Badge variant="success">Success</Badge>
@@ -111,8 +116,8 @@ export default function DesignSystemPage() {
       <Section title="Patterns">
         <div className="grid gap-4 md:grid-cols-[320px_1fr]">
           <StatCard label="Incoming calls" value="48" detail="46 AI answered · 2 escalated" />
-          <Card className="justify-center p-5">
-            <Tabs defaultValue="overview">
+          <div className="flex items-center">
+            <Tabs defaultValue="overview" className="w-full">
               <TabsList>
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="details">Details</TabsTrigger>
@@ -120,7 +125,7 @@ export default function DesignSystemPage() {
                 <TabsTrigger value="settings">Settings</TabsTrigger>
               </TabsList>
             </Tabs>
-          </Card>
+          </div>
         </div>
         <RecordRow cells={["Sarah Miller", "Roof inspection", "$12,800", "High priority", "Alex Morgan", "Today · 9:42 AM"]} />
         <div className="grid gap-4 md:grid-cols-3">

@@ -41,7 +41,7 @@ export function AppSidebar() {
                           isActive={isActive}
                           tooltip={item.title}
                           render={<span />}
-                          className="h-[34px] cursor-pointer gap-2.5 rounded-lg px-3 text-xs font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+                          className="h-[34px] cursor-pointer gap-2.5 rounded-lg px-3 text-xs font-medium data-active:bg-primary data-active:text-primary-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
                         >
                           <Icon name={item.icon} />
                           <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>

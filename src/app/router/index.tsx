@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react"
-import { createBrowserRouter, Link, RouterProvider, useRouteError } from "react-router-dom"
+import { createBrowserRouter, RouterProvider, useRouteError } from "react-router-dom"
 import AppLayout from "@/components/layouts/app-layout"
+import { NotFoundPage } from "@/components/shared/not-found-page"
+import { ErrorState } from "@/components/shared/error-state"
 import { RouteFallback } from "@/components/shared/route-fallback"
 import type { RouteHandle } from "@/components/layouts/breadcrumbs"
 import { moduleGroups } from "@/app/config/modules"
@@ -9,27 +11,19 @@ import { ProtectedRoute, PublicOnlyRoute } from "./protected-route"
 
 const LoginPage = lazy(() => import("@/features/authentication/components/login-page"))
 const DesignSystemPage = lazy(() => import("@/features/design-system/design-system-page"))
+const GettingStartedPage = lazy(() => import("@/features/onboarding/components/getting-started-page"))
 const DashboardPage = lazy(() => import("@/features/dashboard/components/dashboard-page"))
 
 function RouteError() {
   const error = useRouteError()
   return (
-    <div className="grid min-h-svh place-items-center p-4 text-center">
-      <div>
-        <h1 className="text-xl font-semibold">Something went wrong</h1>
-        <p className="text-muted-foreground">{error instanceof Error ? error.message : "Unexpected error"}</p>
-      </div>
-    </div>
-  )
-}
-
-function NotFound() {
-  return (
-    <div className="grid min-h-svh place-items-center p-4 text-center">
-      <div>
-        <h1 className="text-xl font-semibold">Page not found</h1>
-        <Link to="/" className="underline">Go home</Link>
-      </div>
+    <div className="grid min-h-svh place-items-center bg-background p-4">
+      <ErrorState
+        title="This page ran into a problem"
+        details={error instanceof Error ? (error.stack ?? error.message) : String(error)}
+        onRetry={() => window.location.reload()}
+        showHome
+      />
     </div>
   )
 }
@@ -49,12 +43,14 @@ const router = createBrowserRouter([
             handle: { crumb: "Workspace" } satisfies RouteHandle,
             children: [
               { index: true, handle: { crumb: "Overview" } satisfies RouteHandle, element: withSuspense(<DashboardPage />) },
+              { path: "/getting-started", handle: { crumb: "Overview", moduleTabs: false } satisfies RouteHandle, element: withSuspense(<GettingStartedPage />) },
               // Every other page in the module map; placeholders until its feature module exists.
               ...moduleGroups.flatMap((g) =>
                 g.pages
-                  .filter((p) => p.path !== "/")
+                  .filter((p) => p.path !== "/" && p.path !== "/getting-started")
                   .map((p) => ({ path: p.path, handle: { crumb: g.label } satisfies RouteHandle, element: <ComingSoonPage title={p.title} /> })),
               ),
+              { path: "*", element: <NotFoundPage /> },
             ],
           },
         ],
@@ -63,7 +59,7 @@ const router = createBrowserRouter([
       ...(import.meta.env.DEV
         ? [{ element: <AppLayout />, children: [{ path: "/design-system", handle: { crumb: "Design system" } satisfies RouteHandle, element: <DesignSystemPage /> }] }]
         : []),
-      { path: "*", element: <NotFound /> },
+      { path: "*", element: <NotFoundPage fullScreen /> },
     ],
   },
 ])

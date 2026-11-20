@@ -6,9 +6,15 @@ import { Label } from "@/components/ui/label"
 export function FormField({ label, htmlFor, error, children }: { label: string; htmlFor: string; error?: FieldError; children: ReactNode }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label htmlFor={htmlFor} className="text-[11px] font-semibold">
+        {label}
+      </Label>
       {children}
-      {error?.message && <p id={`${htmlFor}-error`} className="text-sm text-destructive">{error.message}</p>}
+      {error?.message && (
+        <p id={`${htmlFor}-error`} role="alert" className="text-xs text-destructive">
+          {error.message}
+        </p>
+      )}
     </div>
   )
 }

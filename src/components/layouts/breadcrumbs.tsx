@@ -6,6 +6,8 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 export interface RouteHandle {
   /** Label shown in the breadcrumb trail. Routes without one are skipped. */
   crumb?: string
+  /** Set false on pages that render their own tabs, so the module tabs don't duplicate them. */
+  moduleTabs?: boolean
 }
 
 export function Breadcrumbs() {
@@ -19,7 +21,7 @@ export function Breadcrumbs() {
     <Breadcrumb>
       <BreadcrumbList className="gap-1 text-xs sm:gap-1">
         {crumbs.map((c, i) => (
-          <Fragment key={c.to}>
+          <Fragment key={`${i}-${c.label}`}>
             {i > 0 && <BreadcrumbSeparator><Icon name="chevron" size={14} /></BreadcrumbSeparator>}
             <BreadcrumbItem>
               {i === crumbs.length - 1 ? <BreadcrumbPage className="text-xs font-medium">{c.label}</BreadcrumbPage> : <BreadcrumbLink render={<Link to={c.to} />}>{c.label}</BreadcrumbLink>}

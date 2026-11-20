@@ -113,7 +113,7 @@ export function DataTable<TData extends RowData>({
               ))
             ) : error ? (
               <TableRow>
-                <TableCell colSpan={colCount}><ErrorState message={error.message} onRetry={onRetry} /></TableCell>
+                <TableCell colSpan={colCount}><ErrorState description="We couldn’t load this table." details={error.message} onRetry={onRetry} className="py-8" /></TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>

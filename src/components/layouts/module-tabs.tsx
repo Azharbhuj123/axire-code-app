@@ -1,11 +1,13 @@
-import { NavLink, useLocation } from "react-router-dom"
+import { NavLink, useLocation, useMatches } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { findModuleGroup } from "@/app/config/modules"
+import type { RouteHandle } from "./breadcrumbs"
 
 /** Contextual module tabs: the sibling pages of the current module group. */
 export function ModuleTabs() {
   const group = findModuleGroup(useLocation().pathname)
-  if (!group || group.pages.length < 2) return null
+  const hidden = useMatches().some((m) => (m.handle as RouteHandle | undefined)?.moduleTabs === false)
+  if (hidden || !group || group.pages.length < 2) return null
 
   return (
     <nav aria-label={group.label} className="mb-6 flex flex-wrap gap-3 rounded-xl border border-border bg-card p-5">

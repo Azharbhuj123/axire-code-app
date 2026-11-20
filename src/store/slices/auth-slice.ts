@@ -16,16 +16,30 @@ interface AuthState {
 }
 
 const TOKEN_KEY = "auth_token"
+const USER_KEY = "auth_user"
 
-function readToken() {
+function read<T>(key: string, parse: (raw: string) => T): T | null {
   try {
-    return sessionStorage.getItem(TOKEN_KEY)
+    const raw = sessionStorage.getItem(key)
+    return raw === null ? null : parse(raw)
   } catch {
     return null
   }
 }
 
-const initialState: AuthState = { token: readToken(), user: null }
+// The profile is kept next to the token so a reload still shows the signed-in user's name.
+// The token stays the only credential; the API remains the source of truth for who the user is.
+const token = read(TOKEN_KEY, (raw) => raw)
+const initialState: AuthState = { token, user: token ? read(USER_KEY, (raw) => JSON.parse(raw) as SessionUser) : null }
+
+function write(key: string, value: string | null) {
+  try {
+    if (value === null) sessionStorage.removeItem(key)
+    else sessionStorage.setItem(key, value)
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 const authSlice = createSlice({
   name: "auth",
@@ -34,20 +48,14 @@ const authSlice = createSlice({
     signedIn(state, { payload }: PayloadAction<{ token: string; user: SessionUser }>) {
       state.token = payload.token
       state.user = payload.user
-      try {
-        sessionStorage.setItem(TOKEN_KEY, payload.token)
-      } catch {
-        /* storage unavailable */
-      }
+      write(TOKEN_KEY, payload.token)
+      write(USER_KEY, JSON.stringify(payload.user))
     },
     signedOut(state) {
       state.token = null
       state.user = null
-      try {
-        sessionStorage.removeItem(TOKEN_KEY)
-      } catch {
-        /* storage unavailable */
-      }
+      write(TOKEN_KEY, null)
+      write(USER_KEY, null)
     },
   },
   selectors: {
