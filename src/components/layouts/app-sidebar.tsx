@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom"
+import { Link, NavLink, useNavigate } from "react-router-dom"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
@@ -8,13 +8,21 @@ import logo from "@/assets/brand/axirecode-logo-clean.png"
 import mark from "@/assets/brand/axirecode-mark.png"
 import { navSections } from "@/app/config/navigation"
 import { env } from "@/app/config/env"
-import { useAppSelector } from "@/app/store/hooks"
-import { selectUser } from "@/store/slices/auth-slice"
+import { useAppDispatch, useAppSelector } from "@/app/store/hooks"
+import { queryClient } from "@/app/providers/query-client"
+import { selectUser, signedOut } from "@/store/slices/auth-slice"
 import { selectIsOnboardingComplete } from "@/store/slices/onboarding-slice"
 import { WorkspaceSelector } from "./workspace-selector"
 
 export function AppSidebar() {
   const user = useAppSelector(selectUser)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const signOut = () => {
+    dispatch(signedOut())
+    queryClient.clear()
+    navigate("/login", { replace: true })
+  }
   const setupDone = useAppSelector(selectIsOnboardingComplete)
   const sections = navSections
     .map((s) => ({ ...s, items: s.items.filter((i) => (!i.roles || (user && i.roles.includes(user.role))) && !(i.setupOnly && setupDone)) }))
@@ -66,6 +74,9 @@ export function AppSidebar() {
           </>
         )}
         <Link to="/support" className="mt-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">Help &amp; support&nbsp; →</Link>
+        <button type="button" onClick={signOut} className="mt-3 flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 text-left text-xs font-semibold text-destructive outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+          <Icon name="logout" size={16} />Sign out{user?.name ? ` · ${user.name.split(" ")[0]}` : ""}
+        </button>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
+import logo from "@/assets/brand/axirecode-logo-clean.png"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Badge } from "@/components/ui/badge"
 import { Icon } from "@/components/shared/icon"
@@ -14,8 +16,9 @@ export function Topbar() {
   const [searchOpen, setSearchOpen] = useState(false)
 
   return (
-    <header className="flex h-[72px] shrink-0 items-center gap-4 border-b border-border bg-card px-4 md:px-8">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="flex h-14 shrink-0 items-center gap-4 border-b border-border bg-card px-4 md:h-[72px] md:px-8">
+      <Link to="/" aria-label="Axirecode home" className="flex shrink-0 items-center md:hidden"><img src={logo} alt="Axirecode" className="h-9 w-auto" /></Link>
+      <div className="hidden min-w-0 items-center gap-3 md:flex">
         <SidebarTrigger className="size-9 rounded-lg border border-border bg-card hover:bg-muted" />
         <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
         <Breadcrumbs />
@@ -46,8 +49,8 @@ export function Topbar() {
 
         <NotificationsMenu />
 
-        <span aria-hidden className="hidden h-6 w-px bg-border sm:block" />
-        <UserMenu />
+        <span aria-hidden className="hidden h-6 w-px bg-border md:block" />
+        <div className="hidden md:block"><UserMenu /></div>
       </div>
 
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />

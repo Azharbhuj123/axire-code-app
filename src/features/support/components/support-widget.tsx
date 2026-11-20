@@ -21,9 +21,9 @@ export function SupportWidget() {
 
   if (onSupport) return null
   return (
-    <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed right-4 bottom-20 z-40 md:right-5 md:bottom-5 flex flex-col items-end gap-3">
       {open && (
-        <section role="dialog" aria-label="Axire assistant" className="flex h-[min(560px,calc(100svh-7rem))] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+        <section role="dialog" aria-label="Axire assistant" className="flex h-[min(560px,calc(100svh-11rem))] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
           <header className="flex items-center justify-between gap-3 bg-inverse px-4 py-3.5 text-inverse-foreground">
             <div className="flex items-center gap-3">
               <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Icon name="spark" size={16} /></span>

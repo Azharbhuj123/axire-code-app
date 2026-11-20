@@ -8,6 +8,8 @@ import { navItems } from "@/app/config/navigation"
 import { useAppDispatch } from "@/app/store/hooks"
 import { signedOut } from "@/store/slices/auth-slice"
 import { queryClient } from "@/app/providers/query-client"
+import { searchEntries, type SearchEntry } from "@/features/search/search-core"
+import { useSearchIndex } from "@/features/search/use-search-index"
 
 interface Props {
   open: boolean
@@ -49,10 +51,6 @@ function Kbd({ children }: { children: string }) {
  * Styled like the design's overlays: white card, 16px radius, 24px title with a close button, filled field.
  */
 export function CommandPalette({ open, onOpenChange }: Props) {
-  const navigate = useNavigate()
-  const dispatch = useAppDispatch()
-  const [search, setSearch] = useState("")
-
   // Toggle from anywhere with ⌘K / Ctrl K.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,11 +63,21 @@ export function CommandPalette({ open, onOpenChange }: Props) {
     return () => window.removeEventListener("keydown", onKey)
   }, [open, onOpenChange])
 
-  const handleOpenChange = (next: boolean) => {
-    if (!next) setSearch("")
-    onOpenChange(next)
-  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false} className="top-[14%] max-w-[calc(100%-2rem)] -translate-y-0 gap-0 overflow-hidden rounded-2xl border-border p-0 sm:max-w-[680px]">
+        <PaletteBody onClose={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  )
+}
 
+/** Mounted only while the search is open, so the records it searches load on demand. */
+function PaletteBody({ onClose }: { onClose: () => void }) {
+  const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const [search, setSearch] = useState("")
+  const { entries, loading } = useSearchIndex(search)
   const { pages, actions } = useMemo(() => {
     const go = (to: string) => () => navigate(to)
     const pages: Entry[] = moduleGroups.flatMap((g) =>
@@ -95,7 +103,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   }, [navigate, dispatch])
 
   const choose = (entry: Entry) => {
-    handleOpenChange(false)
+    onClose()
     entry.run()
   }
 
@@ -114,75 +122,67 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   )
 
   const searching = search.trim() !== ""
+  const quickMatches = useMemo(() => (searching ? [...actions, ...pages].filter((e) => rank(`${e.label} ${e.hint}`, search, e.keywords) > 0).slice(0, 6) : []), [actions, pages, search, searching])
+  const groups = useMemo(() => (searching ? searchEntries(entries, search, 5) : []), [entries, search, searching])
+  const open = (e: SearchEntry) => {
+    onClose()
+    navigate(e.to)
+  }
+  const total = quickMatches.length + groups.reduce((n, g) => n + g.entries.length, 0)
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent showCloseButton={false} className="top-[18%] max-w-[calc(100%-2rem)] -translate-y-0 gap-0 overflow-hidden rounded-2xl border-border p-0 sm:max-w-[640px]">
-        <div className="flex items-start justify-between gap-4 px-8 pt-7">
-          <div>
-            <DialogTitle className="text-2xl leading-8 font-semibold tracking-tight">Search</DialogTitle>
-            <DialogDescription className="mt-1 text-xs text-muted-foreground">Jump to a page or run an action.</DialogDescription>
-          </div>
-          <button
-            type="button"
-            aria-label="Close search"
-            onClick={() => handleOpenChange(false)}
-            className="mt-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Icon name="close" size={20} />
-          </button>
+    <>
+      <div className="flex items-start justify-between gap-4 px-8 pt-7">
+        <div>
+          <DialogTitle className="text-2xl leading-8 font-semibold tracking-tight">Search</DialogTitle>
+          <DialogDescription className="mt-1 text-xs text-muted-foreground">Find any lead, customer, quote, invoice, job, call or page.</DialogDescription>
+        </div>
+        <button type="button" aria-label="Close search" onClick={onClose} className="mt-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+          <Icon name="close" size={20} />
+        </button>
+      </div>
+
+      <CommandPrimitive shouldFilter={false} loop className="flex flex-col">
+        <div className="px-8 pt-6 pb-2">
+          <label className="relative block">
+            <span className="sr-only">Search everything</span>
+            <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
+            <CommandPrimitive.Input autoFocus value={search} onValueChange={setSearch} placeholder="Search names, numbers, emails, addresses, phone numbers…" className="h-[42px] w-full rounded-lg border border-transparent bg-muted pr-3 pl-10 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:bg-card focus-visible:ring-1 focus-visible:ring-foreground" />
+          </label>
         </div>
 
-        <CommandPrimitive filter={rank} className="flex flex-col">
-          <div className="px-8 pt-6 pb-2">
-            <label className="relative block">
-              <span className="sr-only">Search pages and actions</span>
-              <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
-              <CommandPrimitive.Input
-                autoFocus
-                value={search}
-                onValueChange={setSearch}
-                placeholder="Search pages and actions…"
-                className="h-[42px] w-full rounded-lg border border-transparent bg-muted pr-3 pl-10 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:bg-card focus-visible:ring-1 focus-visible:ring-foreground"
-              />
-            </label>
-          </div>
-
-          <CommandPrimitive.List className="thin-scrollbar max-h-[22rem] overflow-y-auto px-5 pb-3">
-            <CommandPrimitive.Empty className="px-3 py-10 text-center text-xs text-muted-foreground">
-              No results for “{search.trim()}”. Try a page name, like “invoices”.
-            </CommandPrimitive.Empty>
-            {searching ? (
-              // One list while searching so the best match is first, whether it's a page or an action.
-              <CommandPrimitive.Group heading="Results" className={groupHeading}>
-                {[...actions, ...pages].map(renderItem)}
-              </CommandPrimitive.Group>
-            ) : (
-              <>
-                <CommandPrimitive.Group heading="Quick actions" className={groupHeading}>
-                  {actions.map(renderItem)}
+        <CommandPrimitive.List className="thin-scrollbar max-h-[24rem] overflow-y-auto px-5 pb-3">
+          {searching && total === 0 && !loading && <div className="px-3 py-10 text-center text-xs text-muted-foreground">No results for “{search.trim()}”. Try a name, an invoice number like INV-3042, or a page name.</div>}
+          {searching && total === 0 && loading && <div className="px-3 py-10 text-center text-xs text-muted-foreground">Searching…</div>}
+          {searching ? (
+            <>
+              {quickMatches.length > 0 && <CommandPrimitive.Group heading="Pages & actions" className={groupHeading}>{quickMatches.map(renderItem)}</CommandPrimitive.Group>}
+              {groups.map((g) => (
+                <CommandPrimitive.Group key={g.group} heading={g.group} className={groupHeading}>
+                  {g.entries.map((e) => (
+                    <CommandPrimitive.Item key={e.id} value={e.id} onSelect={() => open(e)} className="grid cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-[selected=true]:bg-accent">
+                      <Icon name={e.icon} />
+                      <span className="min-w-0"><span className="block truncate">{e.label}</span><span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{e.hint}</span></span>
+                      <span className="text-right text-[10px] text-muted-foreground">{e.group.replace(/s$/, "")}</span>
+                    </CommandPrimitive.Item>
+                  ))}
                 </CommandPrimitive.Group>
-                <CommandPrimitive.Group heading="Pages" className={groupHeading}>
-                  {pages.map(renderItem)}
-                </CommandPrimitive.Group>
-              </>
-            )}
-          </CommandPrimitive.List>
-        </CommandPrimitive>
+              ))}
+            </>
+          ) : (
+            <>
+              <CommandPrimitive.Group heading="Quick actions" className={groupHeading}>{actions.map(renderItem)}</CommandPrimitive.Group>
+              <CommandPrimitive.Group heading="Pages" className={groupHeading}>{pages.map(renderItem)}</CommandPrimitive.Group>
+            </>
+          )}
+        </CommandPrimitive.List>
+      </CommandPrimitive>
 
-        <div className="flex items-center gap-4 border-t border-border px-8 py-3 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd> to navigate
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Kbd>↵</Kbd> to open
-          </span>
-          <span className="ml-auto flex items-center gap-1.5">
-            <Kbd>esc</Kbd> to close
-          </span>
-        </div>
-      </DialogContent>
-    </Dialog>
+      <div className="flex items-center gap-4 border-t border-border px-8 py-3 text-[11px] text-muted-foreground">
+        <span className="flex items-center gap-1.5"><Kbd>↑</Kbd><Kbd>↓</Kbd> to navigate</span>
+        <span className="flex items-center gap-1.5"><Kbd>↵</Kbd> to open</span>
+        <span className="ml-auto flex items-center gap-1.5"><Kbd>esc</Kbd> to close</span>
+      </div>
+    </>
   )
 }

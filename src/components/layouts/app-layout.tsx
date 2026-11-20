@@ -7,6 +7,7 @@ import { RouteFallback } from "@/components/shared/route-fallback"
 import { AppSidebar } from "./app-sidebar"
 import { ModuleTabs } from "./module-tabs"
 import { SupportWidget } from "@/features/support/components/support-widget"
+import { MobileTabBar } from "./mobile-tab-bar"
 import { Topbar } from "./topbar"
 
 /**
@@ -21,7 +22,7 @@ export default function AppLayout() {
       <SidebarInset className="h-svh min-h-0 overflow-hidden">
         <Topbar />
         <ScrollArea className="min-h-0 flex-1">
-          <div className="p-4 md:p-8">
+          <div className="p-4 pb-24 md:p-8">
             <ErrorBoundary resetKey={pathname}>
               <ModuleTabs />
               <Suspense fallback={<RouteFallback />}>
@@ -31,6 +32,7 @@ export default function AppLayout() {
           </div>
         </ScrollArea>
         <SupportWidget />
+        <MobileTabBar />
       </SidebarInset>
     </SidebarProvider>
   )
