@@ -6,14 +6,13 @@ import { Card } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/components/ui/toast"
-import { cardTableHead, cardTablePanel } from "@/components/data-table/card-table-styles"
 import { Dropdown } from "@/components/forms/dropdown"
 import { pageTabBarClass, pageTabClass } from "@/components/layouts/page-tab-styles"
 import { BusinessClock } from "@/components/shared/business-clock"
 import { ErrorState } from "@/components/shared/error-state"
+import { Icon } from "@/components/shared/icon"
 import { PageHeader } from "@/components/shared/page-header"
 import { useBusinessTimezone } from "@/hooks/use-business-timezone"
-import { cn } from "@/lib/utils"
 import { formatCurrency } from "@/utils/format"
 import { useAnalytics } from "../api/get-analytics"
 import { rangeOptions, reports, type AnalyticsData, type AnalyticsRange, type ReportDef } from "../types"
@@ -103,23 +102,51 @@ export default function AnalyticsPage() {
       ) : tab === "reports" ? (
         <div className="space-y-5">
           <div className="rounded-2xl bg-inverse px-6 py-6 text-inverse-foreground">
-            <h2 className="text-[26px] leading-8 font-semibold">Reports</h2>
-            <p className="mt-3 text-xs">Evergreen Home Services · Sample operational data · No external actions are performed</p>
-          </div>
-          <div className={cn("overflow-x-auto", cardTablePanel)}>
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className={cardTableHead}><tr>{["Report", "Date range", "Includes", "Format", "Status", ""].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>
-                {reports.map((r) => (
-                  <tr key={r.id}>
-                    <td className="font-semibold">{r.name}</td><td>{r.range}</td><td>{r.includes}</td><td>{r.format}</td>
-                    <td className="text-success">Ready</td>
-                    <td className="text-right"><Button variant="secondary" size="sm" onClick={() => exportReport(r, data)}>Export</Button></td>
-                  </tr>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <h2 className="text-[26px] leading-8 font-semibold">Reports</h2>
+                <p className="mt-3 text-xs text-inverse-foreground/80">Evergreen Home Services · Sample operational data · No external actions are performed</p>
+              </div>
+              <dl className="flex flex-wrap gap-x-10 gap-y-3">
+                {[["Reports ready", String(reports.length)], ["Scheduled", "2"], ["Period", "Nov 1–20"]].map(([k, v]) => (
+                  <div key={k}><dd className="text-2xl leading-7 font-semibold">{v}</dd><dt className="mt-1 text-[10px] text-inverse-foreground/70">{k}</dt></div>
                 ))}
-              </tbody>
-            </table>
+              </dl>
+            </div>
           </div>
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            {reports.map((r) => (
+              <Card key={r.id} className="gap-0 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-accent text-success"><Icon name="document" size={20} /></span>
+                  <Badge variant="success" className="h-[22px] text-[10px]">Ready</Badge>
+                </div>
+                <h3 className="mt-4 text-[15px] font-semibold">{r.name}</h3>
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{r.description}</p>
+                <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-muted p-4 text-xs">
+                  <div><dt className="text-[10px] text-muted-foreground">Date range</dt><dd className="mt-1 font-medium">{r.range}</dd></div>
+                  <div><dt className="text-[10px] text-muted-foreground">Includes</dt><dd className="mt-1 font-medium">{r.includes}</dd></div>
+                  <div><dt className="text-[10px] text-muted-foreground">Length</dt><dd className="mt-1 font-medium">{r.pages}</dd></div>
+                  <div><dt className="text-[10px] text-muted-foreground">Generated</dt><dd className="mt-1 font-medium">{r.generated}</dd></div>
+                </dl>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  {r.pdf && <Button variant="secondary" size="sm" onClick={() => exportReport({ ...r, csv: false }, data)}>Preview PDF</Button>}
+                  {r.csv && <Button size="sm" onClick={() => exportReport({ ...r, csv: true }, data)}>Export CSV</Button>}
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="gap-0 p-6">
+            <h3 className="text-[17px] font-semibold">Scheduled delivery</h3>
+            <p className="mt-1 text-xs text-muted-foreground">Reports are prepared automatically. Demo only — nothing is emailed.</p>
+            <ul className="mt-4 divide-y divide-border text-xs">
+              {[["Monthly business performance", "1st of every month · Alex Morgan"], ["Cash-flow overview", "Every Monday · Alex Morgan, Jamie Lee"]].map(([n, w]) => (
+                <li key={n} className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"><span><span className="block font-semibold">{n}</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{w}</span></span><Badge variant="neutral" className="h-[22px] text-[10px]">Scheduled</Badge></li>
+              ))}
+            </ul>
+          </Card>
           <p className="text-[11px] text-muted-foreground">Demo data · Actions preview the linked workflow without changing external systems.</p>
         </div>
       ) : (

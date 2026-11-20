@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom"
 import { toast } from "@/components/ui/toast"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { pageTabBarClass, pageTabClass } from "@/components/layouts/page-tab-styles"
 import { BusinessClock } from "@/components/shared/business-clock"
 import { PageHeader } from "@/components/shared/page-header"
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks"
@@ -100,30 +100,26 @@ export default function GettingStartedPage() {
         actions={<BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />}
       />
 
-      <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="checklist">Setup checklist</TabsTrigger>
-          <TabsTrigger value="profile">Business profile</TabsTrigger>
-          <TabsTrigger value="ai">AI setup</TabsTrigger>
-        </TabsList>
+      <nav aria-label="Getting started views" className={pageTabBarClass}>
+        {[["checklist", "Setup checklist"], ["profile", "Business profile"], ["ai", "AI setup"]].map(([value, label]) => (
+          <button key={value} type="button" aria-current={tab === value ? "page" : undefined} className={pageTabClass(tab === value)} onClick={() => setTab(value)}>
+            {label}
+          </button>
+        ))}
+      </nav>
 
-        <TabsContent value="checklist">
-          {isComplete ? (
-            <OnboardingCompletion onReview={() => dispatch(onboardingRestarted())} />
-          ) : (
-            <div className="grid items-start gap-6 lg:grid-cols-[358px_1fr]">
-              <OnboardingChecklist completed={state.completed} current={state.current} onSelect={(id) => dispatch(stepSelected(id))} />
-              {renderStep(state.current)}
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="profile">
-          <ProfileStep stepNumber={1} eyebrow="BUSINESS PROFILE" submitLabel="Save changes" defaultValues={defaults("profile")} onSubmit={saveOnly("profile", "Business profile saved.")} />
-        </TabsContent>
-        <TabsContent value="ai">
-          <AiReceptionistStep stepNumber={6} submitLabel="Save changes" defaultValues={defaults("ai-receptionist")} onSubmit={saveOnly("ai-receptionist", "AI receptionist settings saved.")} />
-        </TabsContent>
-      </Tabs>
+      {tab === "profile" ? (
+        <ProfileStep stepNumber={1} eyebrow="BUSINESS PROFILE" submitLabel="Save changes" defaultValues={defaults("profile")} onSubmit={saveOnly("profile", "Business profile saved.")} />
+      ) : tab === "ai" ? (
+        <AiReceptionistStep stepNumber={6} submitLabel="Save changes" defaultValues={defaults("ai-receptionist")} onSubmit={saveOnly("ai-receptionist", "AI receptionist settings saved.")} />
+      ) : isComplete ? (
+        <OnboardingCompletion onReview={() => dispatch(onboardingRestarted())} />
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[358px_1fr]">
+          <OnboardingChecklist completed={state.completed} current={state.current} onSelect={(id) => dispatch(stepSelected(id))} />
+          {renderStep(state.current)}
+        </div>
+      )}
     </>
   )
 }

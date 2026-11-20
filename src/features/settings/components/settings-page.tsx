@@ -16,11 +16,12 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { ErrorState } from "@/components/shared/error-state"
 import { Icon } from "@/components/shared/icon"
 import { PageHeader } from "@/components/shared/page-header"
+import { TimePicker } from "@/features/calendar/components/time-picker"
 import { filledField } from "@/features/onboarding/field-styles"
 import { useBusinessTimezone } from "@/hooks/use-business-timezone"
 import { cn } from "@/lib/utils"
 import { useRemoveMember, useSaveMember, useSaveSettings, useSettings } from "../api/get-settings"
-import { accessLevels, presets, roles, type Access, type BusinessSettings, type Role, type TeamMember } from "../types"
+import { accessLevels, defaultChannels, defaultWeekHours, notificationEvents, presets, retentionOptions, roles, type Access, type BusinessSettings, type Role, type TeamMember } from "../types"
 
 const tabs = [
   { value: "profile", label: "Business profile" },
@@ -42,38 +43,65 @@ function Field({ label, id, children }: { label: string; id: string; children: R
 
 function ProfileTab({ data }: { data: BusinessSettings }) {
   const save = useSaveSettings()
-  const [p, setP] = useState(data.profile)
-  const dirty = JSON.stringify(p) !== JSON.stringify(data.profile)
+  const [p, setP] = useState(() => ({ ...data.profile, weekHours: data.profile.weekHours ?? defaultWeekHours }))
+  const dirty = JSON.stringify(p) !== JSON.stringify({ ...data.profile, weekHours: data.profile.weekHours ?? defaultWeekHours })
   const set = (patch: Partial<typeof p>) => setP((x) => ({ ...x, ...patch }))
+  const setDay = (i: number, patch: Partial<(typeof p.weekHours)[number]>) => set({ weekHours: p.weekHours.map((d, n) => (n === i ? { ...d, ...patch } : d)) })
   const doSave = () => save.mutate({ profile: p }, { onSuccess: () => toast.add({ title: "Settings saved." }), onError: (e) => toast.add({ title: "Couldn’t save", description: e.message }) })
   const text = (id: keyof typeof p, label: string, type = "text") => (
-    <Field label={label} id={`bp-${id}`}><Input id={`bp-${id}`} type={type} className={filledField} value={p[id]} onChange={(e) => set({ [id]: e.target.value })} /></Field>
+    <Field label={label} id={`bp-${id}`}><Input id={`bp-${id}`} type={type} className={filledField} value={String(p[id] ?? "")} onChange={(e) => set({ [id]: e.target.value })} /></Field>
   )
+  const required = [p.name, p.industry, p.email, p.phone, p.address, p.categories, p.serviceArea, p.hours]
+  const complete = Math.round((required.filter((v) => v.trim().length > 0).length / required.length) * 100)
+
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Business profile</h2>
+      <Card className="flex-row flex-wrap items-center justify-between gap-4 p-5">
+        <div className="min-w-[220px] flex-1">
+          <h2 className="text-xl font-semibold">Business profile</h2>
+          <p className="mt-1 text-xs text-muted-foreground">These details appear on quotes, contracts and invoices.</p>
+          <div className="mt-3 flex items-center gap-3"><div className="h-1.5 w-40 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Profile completeness" aria-valuenow={complete} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-primary" style={{ width: `${complete}%` }} /></div><span className="text-[11px] text-muted-foreground">{complete}% complete</span></div>
+        </div>
         <Button className="w-[150px]" disabled={!dirty || save.isPending} onClick={doSave}>{save.isPending ? "Saving…" : dirty ? "Save settings" : "Settings saved"}</Button>
-      </div>
+      </Card>
+
       <Card className="gap-0 p-6">
-        <h3 className="text-[19px] font-semibold">Your business, represented well.</h3>
-        <p className="mt-1.5 text-xs text-muted-foreground">These details appear on quotes, contracts and invoices.</p>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          {text("name", "Business name")}
-          {text("industry", "Industry")}
-          {text("email", "Business email", "email")}
-          {text("phone", "Business phone", "tel")}
+        <h3 className="text-[17px] font-semibold">Business information</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">{text("name", "Business name")}{text("industry", "Industry")}{text("email", "Business email", "email")}{text("phone", "Business phone", "tel")}</div>
+      </Card>
+
+      <Card className="gap-0 p-6">
+        <h3 className="text-[17px] font-semibold">Location & services</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">{text("address", "Business address")}</div>
-          {text("categories", "Service categories")}
-          {text("serviceArea", "Service area")}
+          {text("categories", "Service categories")}{text("serviceArea", "Service area")}
+        </div>
+      </Card>
+
+      <Card className="gap-0 p-6">
+        <h3 className="text-[17px] font-semibold">Regional preferences</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Timezone" id="bp-timezone"><Dropdown id="bp-timezone" className={filledField} value={p.timezone} onChange={(v) => set({ timezone: v })} options={opts(timezones)} /></Field>
           <Field label="Currency" id="bp-currency"><Dropdown id="bp-currency" className={filledField} value={p.currency} onChange={(v) => set({ currency: v })} options={opts(["USD ($)", "CAD ($)", "GBP (£)", "EUR (€)", "AUD ($)"])} /></Field>
           <Field label="Date format" id="bp-date"><Dropdown id="bp-date" className={filledField} value={p.dateFormat} onChange={(v) => set({ dateFormat: v })} options={opts(["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"])} /></Field>
           <Field label="Locale" id="bp-locale"><Dropdown id="bp-locale" className={filledField} value={p.locale} onChange={(v) => set({ locale: v })} options={opts(["English (US)", "English (UK)", "Español"])} /></Field>
         </div>
-        <hr className="my-6 border-border" />
-        <h4 className="text-[15px] font-semibold">Business hours</h4>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">{text("hours", "Opening hours")}{text("hoursNote", "Closures & holidays")}</div>
+      </Card>
+
+      <Card className="gap-0 p-6">
+        <h3 className="text-[17px] font-semibold">Business hours</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Used by the AI receptionist and appointment booking.</p>
+        <ul className="mt-5 divide-y divide-border">
+          {p.weekHours.map((d, i) => (
+            <li key={d.day} className="flex flex-wrap items-center gap-4 py-3 first:pt-0 last:pb-0">
+              <label className="flex w-40 cursor-pointer items-center gap-3 text-xs font-medium"><Switch checked={!d.closed} onCheckedChange={(on) => setDay(i, { closed: !on })} aria-label={`${d.day} open`} />{d.day}</label>
+              {d.closed ? <span className="text-xs text-muted-foreground">Closed</span> : (
+                <div className="flex items-center gap-2"><div className="w-[130px]"><TimePicker value={String(d.open)} onChange={(v) => setDay(i, { open: Number(v) })} /></div><span className="text-xs text-muted-foreground">to</span><div className="w-[130px]"><TimePicker value={String(d.close)} onChange={(v) => setDay(i, { close: Number(v) })} invalid={d.close <= d.open} /></div>{d.close <= d.open && <span role="alert" className="text-[11px] text-destructive">Closing must be after opening</span>}</div>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5">{text("hoursNote", "Closures & holidays")}</div>
       </Card>
     </div>
   )
@@ -83,7 +111,7 @@ function PreferencesCard({ data, compact }: { data: BusinessSettings; compact?: 
   const save = useSaveSettings()
   const prefs = data.preferences
   const toggle = (k: keyof typeof prefs) => (v: boolean) => save.mutate({ preferences: { ...prefs, [k]: v } }, { onSuccess: () => toast.add({ title: "Preference saved." }), onError: (e) => toast.add({ title: "Couldn’t save", description: e.message }) })
-  const rows: [keyof typeof prefs, string, string][] = [
+  const rows: ["customerNotifications" | "ownerAlerts" | "twoFactor", string, string][] = [
     ["customerNotifications", "Customer notifications", "Email + SMS demo"],
     ["ownerAlerts", "Owner alerts", "Escalations + urgent leads"],
     ["twoFactor", "Two-factor authentication", "Enabled for owner"],
@@ -138,6 +166,77 @@ function MemberDialog({ member, open, onClose }: { member: TeamMember | "new" | 
   )
 }
 
+function SettingsTab({ data, onEditProfile }: { data: BusinessSettings; onEditProfile: () => void }) {
+  const save = useSaveSettings()
+  const channels = data.preferences.channels ?? defaultChannels
+  const retention = data.preferences.retention ?? "24 months"
+  const fail = (e: Error) => toast.add({ title: "Couldn’t save", description: e.message })
+  const setChannel = (event: string, ch: "email" | "sms" | "push", on: boolean) =>
+    save.mutate({ preferences: { ...data.preferences, channels: { ...channels, [event]: { ...channels[event], [ch]: on } } } }, { onError: fail })
+  const exportData = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ profile: data.profile, preferences: data.preferences, team: data.team.map(({ name, email, role }) => ({ name, email, role })) }, null, 2)], { type: "application/json" }))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "axirecode-workspace-export.json"
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.add({ title: "Export ready.", description: "Workspace settings downloaded." })
+  }
+  return (
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="space-y-5">
+        <Card className="gap-0 p-6"><h3 className="text-lg font-semibold">Notifications & security</h3><PreferencesCard data={data} /></Card>
+        <Card className="gap-0 p-6">
+          <h3 className="text-lg font-semibold">Notification channels</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Choose how you hear about each event.</p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left text-xs">
+              <thead><tr className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"><th className="pb-3 font-semibold">Event</th>{["Email", "SMS", "Push"].map((h) => <th key={h} className="pb-3 text-center font-semibold">{h}</th>)}</tr></thead>
+              <tbody>
+                {notificationEvents.map((ev) => (
+                  <tr key={ev} className="border-t border-border">
+                    <td className="py-3 font-medium">{ev}</td>
+                    {(["email", "sms", "push"] as const).map((ch) => (
+                      <td key={ch} className="py-3 text-center"><Switch className="mx-auto" checked={channels[ev]?.[ch] ?? false} disabled={save.isPending} onCheckedChange={(on) => setChannel(ev, ch, on)} aria-label={`${ev} by ${ch}`} /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+      <div className="space-y-5">
+        <Card className="gap-0 p-6">
+          <h3 className="text-lg font-semibold">Regional preferences</h3>
+          <dl className="mt-5 space-y-3.5 text-xs">
+            {[["Timezone", data.profile.timezone], ["Currency", data.profile.currency], ["Date format", data.profile.dateFormat], ["Language", data.profile.locale]].map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>
+            ))}
+          </dl>
+          <Button variant="secondary" size="sm" className="mt-5 w-fit" onClick={onEditProfile}>Edit in Business profile</Button>
+        </Card>
+        <Card className="gap-0 p-6">
+          <h3 className="text-lg font-semibold">Active sessions</h3>
+          <ul className="mt-4 divide-y divide-border text-xs">
+            {[["This device · Chrome on macOS", "Austin, TX · Active now", true], ["iPhone · Safari", "Austin, TX · 2 hours ago", false]].map(([n, d, here]) => (
+              <li key={String(n)} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><span><span className="block font-semibold">{n}</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{d}</span></span>{here ? <Badge variant="success" className="h-[22px] text-[10px]">Current</Badge> : <Button variant="secondary" size="sm" onClick={() => toast.add({ title: "Session signed out.", description: "Demo only." })}>Sign out</Button>}</li>
+            ))}
+          </ul>
+        </Card>
+        <Card className="gap-0 p-6">
+          <h3 className="text-lg font-semibold">Data & privacy</h3>
+          <div className="mt-4 space-y-2">
+            <label htmlFor="retention" className="block text-[11px] font-semibold">Keep call recordings and transcripts for</label>
+            <Dropdown id="retention" className={filledField} value={retention} onChange={(v) => save.mutate({ preferences: { ...data.preferences, retention: v } }, { onSuccess: () => toast.add({ title: "Retention updated." }), onError: fail })} options={opts(retentionOptions)} />
+          </div>
+          <Button variant="secondary" size="sm" className="mt-5 w-fit" onClick={exportData}>Export workspace data</Button>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
 export default function SettingsPage() {
   const [timezone, setTimezone] = useBusinessTimezone()
   const [params, setParams] = useSearchParams()
@@ -161,7 +260,7 @@ export default function SettingsPage() {
       ) : tab === "profile" ? (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <ProfileTab key={JSON.stringify(data.profile)} data={data} />
-          <Card className="mt-[52px] gap-0 p-6">
+          <Card className="gap-0 p-6 xl:sticky xl:top-4">
             <h3 className="text-lg font-semibold">Workspace preferences</h3>
             <PreferencesCard data={data} compact />
             <hr className="my-6 border-border" />
@@ -231,18 +330,7 @@ export default function SettingsPage() {
           <p className="text-[11px] text-muted-foreground">Demo data · Actions preview the linked workflow without changing external systems.</p>
         </div>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <Card className="gap-0 p-6"><h3 className="text-lg font-semibold">Notifications & security</h3><PreferencesCard data={data} /></Card>
-          <Card className="gap-0 p-6">
-            <h3 className="text-lg font-semibold">Regional preferences</h3>
-            <dl className="mt-5 space-y-3.5 text-xs">
-              {[["Timezone", data.profile.timezone], ["Currency", data.profile.currency], ["Date format", data.profile.dateFormat], ["Language", data.profile.locale]].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>
-              ))}
-            </dl>
-            <Button variant="secondary" size="sm" className="mt-5 w-fit" onClick={() => setParams({})}>Edit in Business profile</Button>
-          </Card>
-        </div>
+        <SettingsTab data={data} onEditProfile={() => setParams({})} />
       )}
       {editing && data && <MemberDialog key={editing === "new" ? "new" : editing.id} member={editing} open onClose={() => setEditing(null)} />}
     </>

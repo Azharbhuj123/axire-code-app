@@ -23,10 +23,14 @@ export interface ReportDef {
   includes: string
   format: string
   csv: boolean
+  pdf: boolean
+  description: string
+  pages: string
+  generated: string
 }
 
 export const reports: ReportDef[] = [
-  { id: "perf", name: "Monthly business performance", range: "Nov 1–20, 2026", includes: "Revenue, leads, jobs", format: "PDF / CSV preview", csv: true },
-  { id: "ai", name: "AI receptionist effectiveness", range: "Nov 1–20, 2026", includes: "Calls, bookings, escalations", format: "PDF preview", csv: false },
-  { id: "cash", name: "Cash-flow overview", range: "Nov 1–20, 2026", includes: "Invoices, payments, overdue", format: "CSV preview", csv: true },
+  { id: "perf", name: "Monthly business performance", range: "Nov 1–20, 2026", includes: "Revenue, leads, jobs", format: "PDF / CSV preview", csv: true, pdf: true, description: "Revenue, lead conversion, quote acceptance and job completion in one view.", pages: "6 pages", generated: "Today, 9:00 AM" },
+  { id: "ai", name: "AI receptionist effectiveness", range: "Nov 1–20, 2026", includes: "Calls, bookings, escalations", format: "PDF preview", csv: false, pdf: true, description: "How the AI receptionist handled calls, bookings and escalations.", pages: "4 pages", generated: "Today, 9:00 AM" },
+  { id: "cash", name: "Cash-flow overview", range: "Nov 1–20, 2026", includes: "Invoices, payments, overdue", format: "CSV preview", csv: true, pdf: false, description: "Invoices, payments, refunds and overdue balances by customer.", pages: "1 sheet", generated: "Yesterday, 6:00 PM" },
 ]

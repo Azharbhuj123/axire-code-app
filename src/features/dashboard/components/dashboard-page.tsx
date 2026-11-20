@@ -2,7 +2,6 @@ import { StatCard } from "@/components/shared/stat-card"
 import { ErrorState } from "@/components/shared/error-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { BusinessClock } from "@/components/shared/business-clock"
-import { PageTabs } from "@/components/layouts/page-tabs"
 import { useAppSelector } from "@/app/store/hooks"
 import { useBusinessTimezone } from "@/hooks/use-business-timezone"
 import { selectUser } from "@/store/slices/auth-slice"
@@ -41,14 +40,6 @@ export default function DashboardPage() {
         description="Your business, at a glance."
         actions={<BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />}
       />
-      <PageTabs
-        label="Dashboard"
-        tabs={[
-          { label: "Today’s overview", to: "/" },
-          { label: "Activity center", to: "/activity" },
-        ]}
-      />
-
       {error ? (
         <ErrorState
           title="We couldn’t load your dashboard"
