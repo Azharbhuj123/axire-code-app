@@ -84,7 +84,7 @@ export function BusinessClock({ timezone, onTimezoneChange }: Props) {
             className="w-full p-0 [--cell-size:--spacing(9)]"
             classNames={{
               root: "w-full",
-              month_caption: "h-9 px-9 text-sm font-semibold",
+              month_caption: "flex h-9 items-center justify-center px-9 text-sm font-semibold",
               weekday: "flex-1 pb-1 text-[11px] font-medium text-muted-foreground",
               week: "mt-1 flex w-full",
               day: "flex-1 [&_button]:pointer-events-none [&_button]:cursor-default",
