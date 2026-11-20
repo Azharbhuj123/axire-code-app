@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react"
 import { createBrowserRouter, Link, RouterProvider, useRouteError } from "react-router-dom"
 import AppLayout from "@/components/layouts/app-layout"
 import { RouteFallback } from "@/components/shared/route-fallback"
+import type { RouteHandle } from "@/components/layouts/breadcrumbs"
 import { ProtectedRoute, PublicOnlyRoute } from "./protected-route"
 
 const LoginPage = lazy(() => import("@/features/authentication/components/login-page"))
@@ -39,7 +40,13 @@ const router = createBrowserRouter([
       { element: <PublicOnlyRoute />, children: [{ path: "/login", element: withSuspense(<LoginPage />) }] },
       {
         element: <ProtectedRoute />,
-        children: [{ element: <AppLayout />, children: [{ index: true, element: withSuspense(<DashboardPage />) }] }],
+        children: [
+          {
+            element: <AppLayout />,
+            handle: { crumb: "Home" } satisfies RouteHandle,
+            children: [{ index: true, handle: { crumb: "Dashboard" } satisfies RouteHandle, element: <DashboardPage /> }],
+          },
+        ],
       },
       { path: "*", element: <NotFound /> },
     ],
