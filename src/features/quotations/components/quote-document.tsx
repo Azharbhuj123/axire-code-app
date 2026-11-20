@@ -2,7 +2,7 @@ import logo from "@/assets/brand/axirecode-logo-clean.png"
 import { formatCurrency } from "@/utils/format"
 import { quoteTotals, type Quote } from "../types"
 
-type Doc = Pick<Quote, "customerName" | "address" | "lines" | "discountPercent" | "taxPercent" | "taxNote" | "depositPercent"> & { number: string; issuedAt: string }
+type Doc = Pick<Quote, "customerName" | "address" | "lines" | "discountPercent" | "taxPercent" | "taxNote" | "depositPercent"> & Partial<Pick<Quote, "validUntil" | "inclusions" | "paymentTerms">> & { number: string; issuedAt: string }
 
 const issued = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(iso))
 
@@ -15,6 +15,7 @@ export function QuoteDocument({ quote }: { quote: Doc }) {
       <h3 className="mt-6 text-[22px] leading-7 font-semibold tracking-tight">QUOTATION</h3>
       <p className="mt-1.5 text-xs text-muted-foreground">
         {quote.number} · Issued {issued(quote.issuedAt)}
+        {quote.validUntil && ` · Valid until ${issued(`${quote.validUntil}T12:00:00`)}`}
       </p>
       <hr className="my-5 border-border" />
       <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Prepared for</p>
@@ -45,6 +46,7 @@ export function QuoteDocument({ quote }: { quote: Doc }) {
         <span className="text-[15px] font-semibold">Total</span>
         <span className="text-2xl font-semibold tabular-nums">{formatCurrency(t.total)}</span>
       </p>
+      {quote.inclusions && quote.inclusions.length > 0 && <p className="mt-4 text-[11px] text-muted-foreground">Includes: {quote.inclusions.join(" · ")}</p>}
       <p className="mt-3 text-[11px] text-muted-foreground">{t.tax === 0 ? `Tax: $0 · ${quote.taxNote}` : quote.taxNote}</p>
     </div>
   )

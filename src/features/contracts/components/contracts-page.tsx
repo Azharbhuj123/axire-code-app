@@ -33,12 +33,12 @@ const stamp = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short"
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-7">
+    <section className="mt-5">
       <h4 className="text-[15px] font-semibold">
         <span className="mr-3 text-muted-foreground">{n}</span>
         {title}
       </h4>
-      <p className="mt-3 max-w-xl text-xs leading-5 text-muted-foreground">{children}</p>
+      <p className="mt-2 text-xs leading-5 text-muted-foreground">{children}</p>
     </section>
   )
 }
@@ -50,15 +50,28 @@ function ContractPreview({ c }: { c: Contract }) {
       <Badge variant={c.status === "signed" ? "success" : c.status === "draft" ? "neutral" : "warning"} className="h-[25px] w-fit text-[10px]">
         {c.status === "signed" ? "Signed" : c.status === "draft" ? "Draft" : "Awaiting signature"}
       </Badge>
-      <h3 className="mt-6 text-[26px] leading-8 font-semibold tracking-tight">SERVICE AGREEMENT</h3>
+      <h3 className="mt-5 text-[26px] leading-8 font-semibold tracking-tight">SERVICE AGREEMENT</h3>
       <p className="mt-2 text-[13px] text-muted-foreground">
         {c.number} · {c.title}
       </p>
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-muted p-5 sm:grid-cols-4">
+        {[
+          ["Contract value", formatCurrency(c.total)],
+          [`${c.depositPercent}% deposit`, formatCurrency(deposit)],
+          ["Balance on completion", formatCurrency(c.total - deposit)],
+          ["Work window", c.start === c.completion ? c.start : `${c.start} – ${c.completion}`],
+        ].map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-[9px] font-semibold tracking-wide text-muted-foreground uppercase">{k}</dt>
+            <dd className="mt-1.5 text-[13px] font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
       <hr className="my-5 border-border" />
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Evergreen Home Services</p>
-          <p className="mt-3 text-xs leading-5">
+          <p className="mt-2 text-xs leading-5">
             1200 South Congress Ave
             <br />
             Austin, TX 78704
@@ -66,7 +79,7 @@ function ContractPreview({ c }: { c: Contract }) {
         </div>
         <div>
           <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Prepared for</p>
-          <p className="mt-3 text-xs leading-5">
+          <p className="mt-2 text-xs leading-5">
             {c.customerName}
             <br />
             {c.address}
@@ -80,7 +93,7 @@ function ContractPreview({ c }: { c: Contract }) {
       <Section n="03" title="Schedule & terms">
         Start: {c.start} · Estimated completion: {c.completion}. Written approval is required for changes to scope or price.
       </Section>
-      <hr className="my-6 border-border" />
+      <hr className="my-5 border-border" />
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Customer signature</p>
@@ -91,7 +104,7 @@ function ContractPreview({ c }: { c: Contract }) {
           <p className="mt-3 font-[cursive] text-xl italic">Alex Morgan</p>
         </div>
       </div>
-      <p className="mt-6 text-[11px] text-muted-foreground">Prototype document · Not legal advice</p>
+      <p className="mt-5 text-[11px] text-muted-foreground">Prototype document · Not legal advice</p>
     </Card>
   )
 }
@@ -138,11 +151,12 @@ function NewContractDialog({ open, onOpenChange, template }: { open: boolean; on
             Quotation
           </label>
           <Dropdown id="contract-quote" value={quoteId} onChange={(v) => { setQuoteId(v); setError(null) }} options={options} placeholder="Choose a quotation" className="h-[42px] border-transparent bg-muted text-xs data-[size=default]:h-[42px]" />
+          {options.length === 0 && <p className="text-[11px] text-muted-foreground">No sent or accepted quotations to start from yet.</p>}
           {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
         </div>
         <div className="mt-8 flex justify-end gap-3">
           <Button variant="secondary" className="w-[130px]" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button className="w-[150px]" disabled={create.isPending} onClick={submit}>{create.isPending ? "Creating…" : "Create draft"}</Button>
+          <Button className="w-[150px]" disabled={create.isPending || options.length === 0} onClick={submit}>{create.isPending ? "Creating…" : "Create draft"}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -210,11 +224,18 @@ export default function ContractsPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {contractTemplates.map((t) => (
             <Card key={t.id} className="gap-0 p-5">
-              <h3 className="text-sm font-semibold">{t.name}</h3>
-              <p className="mt-2 flex-1 text-xs leading-5 text-muted-foreground">{t.description}</p>
-              <Button variant="secondary" size="sm" className="mt-5 w-fit" onClick={() => setCreating(t.name)}>
-                Use template
-              </Button>
+              <span className="grid size-10 place-items-center rounded-xl bg-accent text-success"><Icon name="document" size={20} /></span>
+              <h3 className="mt-4 text-[15px] font-semibold">{t.name}</h3>
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{t.description}</p>
+              <Badge variant="neutral" className="mt-3 h-[22px] w-fit text-[10px]">{t.bestFor}</Badge>
+              <p className="mt-5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Includes</p>
+              <ul className="mt-2 flex-1 space-y-1.5 text-xs">
+                {t.sections.map((x) => (
+                  <li key={x} className="flex items-center gap-2"><Icon name="check" size={14} className="text-success" />{x}</li>
+                ))}
+              </ul>
+              <p className="mt-5 border-t border-border pt-3 text-[11px] text-muted-foreground">Used {t.uses} times · Updated {t.updated}</p>
+              <Button className="mt-4 w-full" onClick={() => setCreating(t.name)}>Use template</Button>
             </Card>
           ))}
         </div>
@@ -237,17 +258,42 @@ export default function ContractsPage() {
           </table>
         </div>
       ) : tab === "history" ? (
-        <Card className="gap-0 p-6">
-          <h3 className="text-lg font-semibold">Audit history</h3>
-          <ul className="mt-5 divide-y divide-border">
-            {events.map((e) => (
-              <li key={`${e.contract.id}-${e.id}`} className="flex items-center justify-between gap-4 py-3.5 text-xs">
-                <span><span className="font-semibold">{e.title}</span> · {e.contract.number} · {e.contract.customerName}</span>
-                <span className="text-muted-foreground">{stamp(e.at)}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <div className={cn("overflow-x-auto", cardTablePanel)}>
+          <table className="w-full min-w-[680px] text-left text-xs">
+            <thead className={cardTableHead}>
+              <tr>
+                {["Event", "Contract", "Customer", "When"].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {events.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="text-center text-muted-foreground">No activity yet.</td>
+                </tr>
+              )}
+              {events.map((e) => (
+                <tr key={`${e.contract.id}-${e.id}`} onClick={() => set({ tab: "all", contract: e.contract.id })} className="cursor-pointer hover:[&>td]:bg-accent/60">
+                  <td>
+                    <span className="flex items-center gap-3">
+                      <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", e.title === "Signed" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+                        <Icon name="check" size={14} />
+                      </span>
+                      <span>
+                        <span className="block font-semibold">{e.title}</span>
+                        <span className="mt-0.5 block text-[10px] text-muted-foreground">{e.detail}</span>
+                      </span>
+                    </span>
+                  </td>
+                  <td className="font-medium">{e.contract.number}<span className="block text-[10px] font-normal text-muted-foreground">{e.contract.title}</span></td>
+                  <td>{e.contract.customerName}</td>
+                  <td className="whitespace-nowrap text-muted-foreground">{stamp(e.at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : !selected ? (
         <EmptyState title="No contracts match" description="Try a different search, or start a draft." />
       ) : (
@@ -265,7 +311,7 @@ export default function ContractsPage() {
             <ContractPreview c={selected} />
             <Card className="gap-0 p-6">
               <h3 className="text-xl font-semibold">A clear path to signed</h3>
-              <p className="mt-6 text-[13px] font-semibold">Contract status</p>
+              <p className="mt-5 text-[13px] font-semibold">Contract status</p>
               <Badge variant={selected.status === "signed" ? "success" : "warning"} className="mt-3 h-[25px] w-fit text-[10px]">
                 {contractStatusLabels[selected.status]}
               </Badge>
@@ -281,9 +327,9 @@ export default function ContractsPage() {
                   Send reminder
                 </Button>
               </div>
-              <hr className="my-6 border-border" />
+              <hr className="my-5 border-border" />
               <h4 className="text-[15px] font-semibold">Audit history</h4>
-              <ol className="mt-5 space-y-5">
+              <ol className="mt-4 space-y-4">
                 {selected.events.map((e) => (
                   <li key={e.id} className="flex gap-3">
                     <Icon name={e.done ? "check" : "clock"} size={18} className="mt-0.5 shrink-0 text-muted-foreground" />
@@ -294,7 +340,24 @@ export default function ContractsPage() {
                   </li>
                 ))}
               </ol>
-              <hr className="my-6 border-border" />
+              <hr className="my-5 border-border" />
+              <h4 className="text-[15px] font-semibold">Contract details</h4>
+              <dl className="mt-4 space-y-3 text-xs">
+                {[
+                  ["Customer", selected.customerName],
+                  ["Email", selected.customerEmail],
+                  ["Quotation", selected.quoteNumber ?? "—"],
+                  ["Created", stamp(selected.events[0]?.at ?? new Date().toISOString())],
+                  ["Signed by", selected.signedName ?? "Not yet signed"],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
+                ))}
+              </dl>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" nativeButton={false} render={<Link to="/jobs" />}>Open job</Button>
+                <Button variant="secondary" size="sm" nativeButton={false} render={<Link to="/invoices" />}>Open invoice</Button>
+              </div>
+              <hr className="my-5 border-border" />
               <h4 className="text-[13px] font-semibold">Secure by design</h4>
               <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Signing here is a prototype simulation. No legally binding signature is collected.</p>
             </Card>

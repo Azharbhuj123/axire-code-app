@@ -87,7 +87,7 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-[13px] leading-5 text-inverse-foreground/75", className)}
       {...props}
     />
   )
@@ -120,7 +120,7 @@ function ToastClose({
       aria-label="Close toast"
       render={render}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative shrink-0 cursor-pointer bg-transparent text-inverse-foreground/70 after:absolute after:-inset-2 after:content-[''] hover:bg-white/10 hover:text-inverse-foreground focus-visible:ring-white/40",
         className
       )}
       {...props}

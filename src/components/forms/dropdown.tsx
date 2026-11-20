@@ -47,7 +47,7 @@ export function Dropdown(props: DropdownProps) {
 
 function SimpleDropdown({ id, value, onChange, onBlur, options, placeholder = "Select…", invalid, disabled, className, contentClassName, renderValue, renderOption }: DropdownProps) {
   return (
-    <Select value={value === "" ? null : value} onValueChange={(v) => onChange(v ?? "")} items={options as DropdownOption[]} disabled={disabled}>
+    <Select value={value === "" ? null : value} onValueChange={(v) => onChange(v ?? "")} items={options as DropdownOption[]} disabled={disabled || options.length === 0}>
       <SelectTrigger id={id} onBlur={onBlur} aria-invalid={invalid || undefined} className={cn(triggerBase, className)}>
         <SelectValue placeholder={placeholder}>
           {renderValue
@@ -64,6 +64,7 @@ function SimpleDropdown({ id, value, onChange, onBlur, options, placeholder = "S
         alignItemWithTrigger={false}
         className={cn(panelBase, "max-h-72 min-w-(--anchor-width)", contentClassName)}
       >
+        {options.length === 0 && <p className="px-3 py-3 text-xs text-muted-foreground">Nothing to choose from yet.</p>}
         {options.map((o) => (
           <SelectItem
             key={o.value}

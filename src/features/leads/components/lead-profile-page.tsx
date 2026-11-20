@@ -91,17 +91,35 @@ export default function LeadProfilePage() {
             <div className="space-y-6">
               <Card className="gap-0 p-6">
                 <h3 className="text-lg font-semibold">Every detail, before you arrive.</h3>
-                <dl className="mt-6 space-y-4">
+                <dl className="mt-5 space-y-3.5">
                   <Row label="Service" value={lead.service} />
                   <Row label="Address" value={lead.address} />
                   <Row label="Requirements" value={lead.requirements} />
                   <Row label="Customer notes" value={lead.customerNotes} />
                 </dl>
+                <h4 className="mt-6 text-[13px] font-semibold">Lead summary</h4>
+                <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-muted p-5 sm:grid-cols-4">
+                  {[
+                    ["Stage", stageLabel(lead.stage)],
+                    ["Source", lead.meta.split(" · ")[0]],
+                    ["Priority", lead.priority ? "High" : "Normal"],
+                    ["Estimated value", lead.estimatedValue ? formatCurrency(lead.estimatedValue) : "To be quoted"],
+                    ["Owner", lead.owner],
+                    ["Preferred contact", "Phone or email"],
+                    ["Status", lead.statusLabel],
+                    ["Follow-up", lead.nextVisit ? "Visit scheduled" : "Book a visit"],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="text-[9px] font-semibold tracking-wide text-muted-foreground uppercase">{k}</dt>
+                      <dd className="mt-1.5 text-xs font-medium">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
               </Card>
 
               <Card className="gap-0 p-6">
                 <h3 className="text-[17px] font-semibold">Activity & communication</h3>
-                <ol className="mt-4 space-y-1">
+                <ol className="mt-3 space-y-0.5">
                   {lead.timeline.map((t, i) => (
                     <li key={i} className="grid grid-cols-[6.5rem_1fr] gap-4 rounded-lg px-2 py-3">
                       <span className="text-[10px] font-medium text-muted-foreground">{t.at}</span>
@@ -133,15 +151,15 @@ export default function LeadProfilePage() {
                   </Button>
                 </>
               ) : (
-                <div className="mt-5">
-                  <p className="text-xs text-muted-foreground">No visit scheduled yet.</p>
+                <div className="mt-4">
+                  <p className="text-xs text-muted-foreground">No visit scheduled yet. Book a property visit so the crew can scope the work.</p>
                   <Button variant="secondary" className="mt-4 w-[170px]" nativeButton={false} render={<Link to="/calendar" />}>
                     Book appointment
                   </Button>
                 </div>
               )}
 
-              <hr className="my-6 border-border" />
+              <hr className="my-5 border-border" />
               <h4 className="text-sm font-semibold">Quotations & contracts</h4>
               {lead.draftQuoteId ? (
                 <>
