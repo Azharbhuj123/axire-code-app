@@ -12,6 +12,8 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { RecordRow } from "@/components/shared/record-row"
 import { StatCard } from "@/components/shared/stat-card"
 import { toast } from "@/components/ui/toast"
+import { LifecycleFlow } from "@/components/shared/lifecycle-flow"
+import { customerLifecycle } from "@/app/config/lifecycle"
 import { LeadSourcesChart } from "@/features/dashboard/components/lead-sources-chart"
 import { RevenueChart } from "@/features/dashboard/components/revenue-chart"
 
@@ -146,6 +148,10 @@ export default function DesignSystemPage() {
           description="Explain the consequence clearly and keep a visible way to cancel."
           onConfirm={() => setConfirmOpen(false)}
         />
+      </Section>
+
+      <Section title="Customer lifecycle · owner control at the right moments">
+        <LifecycleFlow stages={customerLifecycle} />
       </Section>
 
       <Section title="Charts (sample data)">
