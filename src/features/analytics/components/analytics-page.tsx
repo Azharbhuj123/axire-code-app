@@ -219,6 +219,61 @@ export default function AnalyticsPage() {
                 <Meter title="Booking rate" value={`${pct(data.ai.booked, data.ai.qualified)}%`} caption="Qualified leads → booked visits" percent={pct(data.ai.booked, data.ai.qualified)} detail={`${data.ai.booked} booked / ${data.ai.qualified} qualified`} />
                 <Meter title="Handled without a person" value={`${pct(data.ai.answered - data.ai.escalated, data.ai.answered)}%`} caption="Resolved by AI alone" percent={pct(data.ai.answered - data.ai.escalated, data.ai.answered)} detail={`${data.ai.escalated} escalated to your team`} />
               </div>
+
+              <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+                <Card className="gap-0 p-5">
+                  <div className="flex items-start justify-between"><div><h3 className="text-[15px] font-semibold">Calls handled</h3><p className="mt-1 text-[11px] text-muted-foreground">Answered by AI vs. passed to your team</p></div></div>
+                  <ChartContainer config={{ ai: { label: "Answered by AI", color: "var(--primary)" }, human: { label: "Escalated", color: "var(--warning)" } }} role="img" aria-label="Calls handled by day" className="mt-4 aspect-auto h-[220px] w-full [&_.recharts-surface]:outline-none">
+                    <BarChart data={data.series.map((p, i) => ({ label: p.label, ai: Math.max(1, Math.round(p.current / 900)), human: i % 5 === 3 ? 1 : 0 }))} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval={range === "7" ? 0 : 2} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+                      <YAxis width={28} tickLine={false} axisLine={false} allowDecimals={false} tick={{ fontSize: 9, fill: "var(--muted-foreground)" }} />
+                      <ChartTooltip cursor={{ fill: "var(--muted)" }} content={({ active, payload }) => active && payload?.[0] ? (
+                        <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg text-xs"><p className="text-[10px] text-muted-foreground">{(payload[0].payload as { label: string }).label}</p><p className="font-semibold">{(payload[0].payload as { ai: number }).ai} answered · {(payload[0].payload as { human: number }).human} escalated</p></div>
+                      ) : null} />
+                      <Bar dataKey="ai" stackId="c" fill="var(--primary)" radius={[0, 0, 3, 3]} maxBarSize={20} isAnimationActive={!reduced()} />
+                      <Bar dataKey="human" stackId="c" fill="var(--warning)" radius={[3, 3, 0, 0]} maxBarSize={20} isAnimationActive={!reduced()} />
+                    </BarChart>
+                  </ChartContainer>
+                </Card>
+                <Card className="gap-0 p-5">
+                  <h3 className="text-[15px] font-semibold">What callers ask about</h3>
+                  <ul className="mt-5 space-y-4">
+                    {[["Roof repair", 34], ["Storm damage", 22], ["Gutter issues", 18], ["Pricing & quotes", 14], ["Something else", 12]].map(([name, pctv]) => (
+                      <li key={name} className="grid grid-cols-[120px_minmax(0,1fr)_36px] items-center gap-3 text-xs">
+                        <span className="font-medium">{name}</span>
+                        <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${pctv}%` }} /></span>
+                        <span className="text-right text-muted-foreground tabular-nums">{pctv}%</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </div>
+              <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+                <Card className="gap-0 p-5">
+                  <h3 className="text-[15px] font-semibold">Call outcomes</h3>
+                  <ul className="mt-4 divide-y divide-border text-xs">
+                    {[
+                      ["Visit booked", data.ai.booked],
+                      ["Qualified, follow-up needed", Math.max(0, data.ai.qualified - data.ai.booked)],
+                      ["Information only", Math.max(0, data.ai.answered - data.ai.qualified - data.ai.escalated)],
+                      ["Passed to your team", data.ai.escalated],
+                      ["Missed", Math.max(0, data.ai.incoming - data.ai.answered)],
+                    ].map(([k, v]) => (
+                      <li key={String(k)} className="flex justify-between py-2.5 first:pt-0 last:pb-0"><span>{k}</span><span className="font-semibold tabular-nums">{v}</span></li>
+                    ))}
+                  </ul>
+                </Card>
+                <Card className="grid gap-0 p-0 sm:grid-cols-3 [&>div+div]:border-l [&>div]:border-border">
+                  {[["2m 48s", "Average call length", "Calm, unhurried conversations"], ["4.8 / 5", "Caller satisfaction", "From post-call ratings"], ["93%", "Resolved on first call", "No call-back needed"]].map(([v, k, d]) => (
+                    <div key={k} className="flex flex-col justify-center px-6 py-6">
+                      <p className="text-[26px] leading-8 font-semibold tracking-tight">{v}</p>
+                      <p className="mt-1.5 text-xs font-semibold">{k}</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">{d}</p>
+                    </div>
+                  ))}
+                </Card>
+              </div>
             </>
           )}
         </div>

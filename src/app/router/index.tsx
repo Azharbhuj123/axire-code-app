@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import { createBrowserRouter, RouterProvider, useRouteError } from "react-router-dom"
+import { createBrowserRouter, Navigate, RouterProvider, useRouteError } from "react-router-dom"
 import AppLayout from "@/components/layouts/app-layout"
 import { NotFoundPage } from "@/components/shared/not-found-page"
 import { ErrorState } from "@/components/shared/error-state"
@@ -41,6 +41,8 @@ const RunDetailPage = lazy(() => import("@/features/automations/components/run-d
 const ReviewsPage = lazy(() => import("@/features/reviews/components/reviews-page"))
 const ReviewRequestPage = lazy(() => import("@/features/reviews/components/review-request-page"))
 const AnalyticsPage = lazy(() => import("@/features/analytics/components/analytics-page"))
+const IntegrationsPage = lazy(() => import("@/features/integrations/components/integrations-page"))
+const SettingsPage = lazy(() => import("@/features/settings/components/settings-page"))
 const CallDetailPage = lazy(() => import("@/features/call-history/components/call-detail-page"))
 const DashboardPage = lazy(() => import("@/features/dashboard/components/dashboard-page"))
 
@@ -129,6 +131,11 @@ const router = createBrowserRouter([
                   ["/reviews", <ReviewsPage />],
                   ["/reviews/request", <ReviewRequestPage />],
                   ["/analytics", <AnalyticsPage />],
+                  ["/integrations", <IntegrationsPage />],
+                  ["/settings", <SettingsPage />],
+                  ["/business-profile", <Navigate to="/settings" replace />],
+                  ["/team", <Navigate to="/settings?tab=team" replace />],
+                  ["/billing", <Navigate to="/settings?tab=billing" replace />],
                   ["/contracts", <ContractsPage />],
                   ["/contracts/:contractId/sign", <SignContractPage />],
                 ] as const
@@ -140,7 +147,7 @@ const router = createBrowserRouter([
               // Every other page in the module map; placeholders until its feature module exists.
               ...moduleGroups.flatMap((g) =>
                 g.pages
-                  .filter((p) => !["/", "/getting-started", "/ai-receptionist", "/call-history", "/voice-agent", "/conversations", "/leads", "/customers", "/calendar", "/quotations", "/contracts", "/invoices", "/jobs", "/automations", "/reviews", "/analytics"].includes(p.path))
+                  .filter((p) => !["/", "/getting-started", "/ai-receptionist", "/call-history", "/voice-agent", "/conversations", "/leads", "/customers", "/calendar", "/quotations", "/contracts", "/invoices", "/jobs", "/automations", "/reviews", "/analytics", "/integrations", "/settings", "/business-profile", "/team", "/billing"].includes(p.path))
                   .map((p) => ({ path: p.path, handle: { crumb: g.label } satisfies RouteHandle, element: <ComingSoonPage title={p.title} /> })),
               ),
               { path: "*", element: <NotFoundPage /> },

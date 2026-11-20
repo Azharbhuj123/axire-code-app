@@ -4,6 +4,15 @@ import type { Customer, CustomersPage, CustomersQuery, NewCustomerInput, Relatio
 
 const slug = (n: string) => n.toLowerCase().replace(/[^a-z]+/g, ".")
 
+function generatedJobs(ltv: number, service: string, relationship: Relationship) {
+  if (relationship === "new" || ltv <= 0) return []
+  const parts = relationship === "repeat" ? 2 : 1
+  return Array.from({ length: parts }, (_, i) => {
+    const amount = Math.round(ltv / parts)
+    return { id: `gj${i}`, title: i === 0 ? service : "Follow-up repair", amount, detail: `Q-${1000 + i * 7} accepted · INV-${3000 + i * 11} ${relationship === "payment_due" ? "overdue" : "paid"}` }
+  })
+}
+
 function make(id: string, name: string, since: string, relationship: Relationship, ltv: number, last: string, service: string, address: string, city: string, extra: Partial<Customer> = {}): Customer {
   return {
     id,
@@ -17,10 +26,14 @@ function make(id: string, name: string, since: string, relationship: Relationshi
     service,
     properties: [{ id: `${id}-p1`, address, city, primary: true }],
     completedJobs: relationship === "repeat" ? 3 : relationship === "new" ? 0 : 1,
-    jobs: [],
-    timeline: [{ at: "Recently", title: `${last}` }],
-    notes: "No notes yet.",
-    review: null,
+    jobs: generatedJobs(ltv, service, relationship),
+    timeline: [
+      { at: "Recently", title: last },
+      { at: "Last week", title: relationship === "new" ? "First call answered by the AI receptionist" : "Quotation viewed" },
+      { at: "Earlier", title: relationship === "new" ? "Added to the directory" : "Invoice paid in full" },
+    ],
+    notes: relationship === "payment_due" ? "Invoice is overdue — a friendly reminder goes out automatically. Prefers email over calls." : relationship === "new" ? "New enquiry. Follow up within a day to book a property visit." : "Prefers morning appointments. Happy to be contacted by text.",
+    review: relationship === "repeat" ? { label: "5-star review", quote: "Professional from start to finish." } : null,
     ...extra,
   }
 }

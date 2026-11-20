@@ -70,6 +70,28 @@ export default function CustomerProfilePage() {
             </div>
           </Card>
 
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["Lifetime value", formatCurrency(c.lifetimeValue), "Across all jobs"],
+              ["Completed jobs", String(c.completedJobs), c.completedJobs ? "Delivered for this customer" : "No jobs yet"],
+              ["Average job", c.completedJobs ? formatCurrency(Math.round(c.lifetimeValue / c.completedJobs)) : "—", "Per completed job"],
+              ["Last activity", c.lastActivity, c.service],
+            ].map(([k, v, d]) => (
+              <Card key={k} className="gap-0 p-5">
+                <p className="text-xs font-medium text-muted-foreground">{k}</p>
+                <p className="mt-2 truncate text-[26px] leading-8 font-semibold tracking-tight">{v}</p>
+                <p className="mt-1.5 truncate text-[11px] text-muted-foreground">{d}</p>
+              </Card>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" size="sm" nativeButton={false} render={<a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} />}>Call {c.name.split(" ")[0]}</Button>
+            <Button variant="secondary" size="sm" nativeButton={false} render={<a href={`mailto:${c.email}`} />}>Send email</Button>
+            <Button variant="secondary" size="sm" nativeButton={false} render={<Link to="/calendar" />}>Book appointment</Button>
+            <Button variant="secondary" size="sm" nativeButton={false} render={<Link to="/invoices" />}>View invoices</Button>
+          </div>
+
           <div className="grid items-start gap-6 xl:grid-cols-2">
             <div className="space-y-6">
               <Card className="gap-0 p-6">
