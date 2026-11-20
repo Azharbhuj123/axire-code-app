@@ -24,6 +24,10 @@ const CustomersPage = lazy(() => import("@/features/customers/components/custome
 const CustomerProfilePage = lazy(() => import("@/features/customers/components/customer-profile-page"))
 const CustomerPropertiesPage = lazy(() => import("@/features/customers/components/customer-sub-pages").then((m) => ({ default: m.CustomerPropertiesPage })))
 const CustomerInsightsPage = lazy(() => import("@/features/customers/components/customer-sub-pages").then((m) => ({ default: m.CustomerInsightsPage })))
+const CalendarPage = lazy(() => import("@/features/calendar/components/calendar-page"))
+const AppointmentsPage = lazy(() => import("@/features/calendar/components/appointments-page"))
+const AppointmentDetailPage = lazy(() => import("@/features/calendar/components/appointment-detail-page"))
+const TeamAvailabilityPage = lazy(() => import("@/features/calendar/components/team-availability-page"))
 const CallDetailPage = lazy(() => import("@/features/call-history/components/call-detail-page"))
 const DashboardPage = lazy(() => import("@/features/dashboard/components/dashboard-page"))
 
@@ -86,10 +90,22 @@ const router = createBrowserRouter([
                 handle: { crumb: "Customer Management", moduleTabs: false } satisfies RouteHandle,
                 element: withSuspense(page),
               })),
+              ...(
+                [
+                  ["/calendar", <CalendarPage />],
+                  ["/calendar/appointments", <AppointmentsPage />],
+                  ["/calendar/appointments/:appointmentId", <AppointmentDetailPage />],
+                  ["/calendar/team", <TeamAvailabilityPage />],
+                ] as const
+              ).map(([path, page]) => ({
+                path,
+                handle: { crumb: "Scheduling", moduleTabs: false } satisfies RouteHandle,
+                element: withSuspense(page),
+              })),
               // Every other page in the module map; placeholders until its feature module exists.
               ...moduleGroups.flatMap((g) =>
                 g.pages
-                  .filter((p) => !["/", "/getting-started", "/ai-receptionist", "/call-history", "/voice-agent", "/conversations", "/leads", "/customers"].includes(p.path))
+                  .filter((p) => !["/", "/getting-started", "/ai-receptionist", "/call-history", "/voice-agent", "/conversations", "/leads", "/customers", "/calendar"].includes(p.path))
                   .map((p) => ({ path: p.path, handle: { crumb: g.label } satisfies RouteHandle, element: <ComingSoonPage title={p.title} /> })),
               ),
               { path: "*", element: <NotFoundPage /> },

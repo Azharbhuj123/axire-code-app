@@ -22,7 +22,8 @@ export function LeadCard({ lead, dragging, onMove, onDragStart, onDragEnd }: Pro
       onDragStart={(e) => {
         e.dataTransfer.setData("text/plain", lead.id)
         e.dataTransfer.effectAllowed = "move"
-        onDragStart()
+        // Mark the card as dragging after the browser has taken its drag image, so the ghost is not faded.
+        requestAnimationFrame(onDragStart)
       }}
       onDragEnd={onDragEnd}
       className={cn("relative cursor-grab rounded-xl border border-transparent bg-card p-3.5 shadow-xs transition hover:-translate-y-px hover:border-primary/60 hover:shadow-md", dragging && "opacity-40")}

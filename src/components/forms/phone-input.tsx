@@ -25,7 +25,7 @@ const byCode = new Map(countryDialOptions.map((c) => [c.value, c]))
  * Phone number field with a country-code dropdown. The number is formatted as you type for the
  * chosen country, and the value reported upward is always E.164 so it validates and stores cleanly.
  */
-export function PhoneInput({ id, value, onChange, onBlur, defaultCountry = "US", invalid, disabled, placeholder = "Phone number", className }: Props) {
+export function PhoneInput({ id, value, onChange, onBlur, defaultCountry = "US", invalid, disabled, placeholder = "(555) 000-0000", className }: Props) {
   // Seeded once from the incoming value; after that the user's typing is the source of truth.
   const [country, setCountry] = useState<CountryCode>(() => (value && parsePhoneNumberFromString(value)?.country) || defaultCountry)
   const [text, setText] = useState(() => {
@@ -63,7 +63,7 @@ export function PhoneInput({ id, value, onChange, onBlur, defaultCountry = "US",
         options={options}
         disabled={disabled}
         invalid={invalid}
-        className="w-[7.5rem] shrink-0 border-transparent bg-muted text-xs data-[size=default]:h-[42px]"
+        className="w-[5.5rem] shrink-0 gap-1 border-transparent bg-muted px-2.5 text-xs data-[size=default]:h-[42px]"
         contentClassName="w-80"
         renderOption={(o) => {
           const c = byCode.get(o.value as CountryCode)
@@ -97,7 +97,7 @@ export function PhoneInput({ id, value, onChange, onBlur, defaultCountry = "US",
         disabled={disabled}
         placeholder={placeholder}
         aria-invalid={invalid || undefined}
-        className="h-[42px] min-w-0 flex-1 border-transparent bg-muted text-xs"
+        className="h-[42px] min-w-0 flex-1 border-transparent bg-muted px-3 text-xs"
       />
     </div>
   )

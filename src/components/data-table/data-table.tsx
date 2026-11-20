@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ErrorState } from "@/components/shared/error-state"
+import { cardTableHead, cardTablePanel } from "./card-table-styles"
 import { dataTableFeatures } from "./features"
 import { DataTablePagination } from "./data-table-pagination"
 
@@ -41,6 +42,8 @@ export interface DataTableProps<TData extends RowData> {
   /** Label for the footer count, e.g. "calls". */
   itemLabel?: string
   toolbar?: ReactNode
+  /** "cards": rows are separate white cards on a tinted panel. */
+  variant?: "default" | "cards"
   emptyTitle?: string
   emptyDescription?: string
 }
@@ -64,6 +67,7 @@ export function DataTable<TData extends RowData>({
   onRowClick,
   itemLabel,
   toolbar,
+  variant = "cards",
   emptyTitle = "No results",
   emptyDescription = "Try adjusting your search or filters.",
 }: DataTableProps<TData>) {
@@ -83,13 +87,14 @@ export function DataTable<TData extends RowData>({
 
   const rows = table.getRowModel().rows
   const colCount = columns.length
+  const cards = variant === "cards"
 
   return (
     <div className="space-y-3">
       {toolbar}
-      <div className="rounded-lg border" aria-busy={isFetching}>
+      <div className={cards ? cardTablePanel : "rounded-lg border"} aria-busy={isFetching}>
         <Table>
-          <TableHeader className="bg-muted [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-wide [&_th]:text-muted-foreground [&_th]:uppercase">
+          <TableHeader className={cards ? cardTableHead : "bg-muted " + cardTableHead}>
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
                 {group.headers.map((header) => {

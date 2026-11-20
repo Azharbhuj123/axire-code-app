@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -15,7 +14,7 @@ import { useBusinessTimezone } from "@/hooks/use-business-timezone"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { formatCurrency } from "@/utils/format"
 import { useCustomers } from "../api/get-customers"
-import { relationshipLabels, type Customer, type Relationship } from "../types"
+import { relationshipLabels, type Customer } from "../types"
 import { AddCustomerDialog } from "./add-customer-dialog"
 import { CustomerTabs } from "./customer-tabs"
 
@@ -23,7 +22,6 @@ const PAGE_SIZE = 8
 const noop = () => {}
 const helper = createColumnHelper<typeof dataTableFeatures, Customer>()
 
-const relationshipTone: Record<Relationship, "success" | "warning" | "neutral" | "destructive"> = { new: "neutral", active: "success", repeat: "success", payment_due: "warning" }
 const sinceFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
 
 const columns = helper.columns([
@@ -70,9 +68,7 @@ const columns = helper.columns([
     id: "relationship",
     header: "Relationship",
     cell: ({ row }) => (
-      <Badge variant={relationshipTone[row.original.relationship]} className="h-[22px] text-[10px]">
-        {relationshipLabels[row.original.relationship]}
-      </Badge>
+      <span className="text-xs">{relationshipLabels[row.original.relationship]}</span>
     ),
   }),
   helper.display({ id: "ltv", header: "Lifetime value", cell: ({ row }) => <span className="text-xs font-semibold tabular-nums">{formatCurrency(row.original.lifetimeValue)}</span> }),
@@ -154,6 +150,7 @@ export default function CustomersPage() {
           data={data?.data}
           rowCount={data?.total}
           itemLabel="customers"
+          variant="cards"
           getRowId={(c) => c.id}
           onRowClick={(c) => navigate(`/customers/${c.id}`)}
           pagination={pagination}

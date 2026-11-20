@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { cardTableHead, cardTablePanel } from "@/components/data-table/card-table-styles"
 import { Dropdown } from "@/components/forms/dropdown"
 import { pageTabBarClass, pageTabClass } from "@/components/layouts/page-tab-styles"
 import { BusinessClock } from "@/components/shared/business-clock"
@@ -134,20 +135,29 @@ export default function LeadsPage() {
         <ErrorState title="We couldn’t load your leads" description="Check your connection and try again." details={error.message} onRetry={() => void refetch()} />
       ) : (
         <div className="space-y-5">
-          <Card className="flex-row flex-wrap items-center gap-x-12 gap-y-3 px-6 py-4">
+          <Card className="grid grid-cols-2 gap-0 p-0 sm:grid-cols-4 [&>div+div]:border-l [&>div]:border-border">
             {isLoading || !s ? (
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="col-span-full m-5 h-12" />
             ) : (
               <>
-                <div>
-                  <p className="text-[26px] leading-8 font-semibold">{formatCurrency(s.openPipelineValue)}</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">Total open pipeline</p>
+                <div className="px-6 py-5">
+                  <p className="text-[11px] font-medium text-muted-foreground">Total open pipeline</p>
+                  <p className="mt-1.5 text-[26px] leading-8 font-semibold tracking-tight">{formatCurrency(s.openPipelineValue)}</p>
                 </div>
-                <p className="text-sm font-medium">{s.activeLeads} active leads</p>
-                <p className="text-sm font-medium">{s.winRatePercent}% win rate</p>
-                <Badge variant="success" className="h-[25px] text-[10px] sm:ml-auto">
-                  {s.newThisWeek} new this week
-                </Badge>
+                <div className="px-6 py-5">
+                  <p className="text-[11px] font-medium text-muted-foreground">Active leads</p>
+                  <p className="mt-1.5 text-[26px] leading-8 font-semibold tracking-tight">{s.activeLeads}</p>
+                </div>
+                <div className="px-6 py-5">
+                  <p className="text-[11px] font-medium text-muted-foreground">Win rate</p>
+                  <p className="mt-1.5 text-[26px] leading-8 font-semibold tracking-tight">{s.winRatePercent}%</p>
+                </div>
+                <div className="flex flex-col items-start justify-center gap-1.5 px-6 py-5">
+                  <p className="text-[11px] font-medium text-muted-foreground">This week</p>
+                  <Badge variant="success" className="h-[26px] text-[11px]">
+                    ↑ {s.newThisWeek} new leads
+                  </Badge>
+                </div>
               </>
             )}
           </Card>
@@ -161,9 +171,10 @@ export default function LeadsPage() {
           ) : leads.length === 0 ? (
             <EmptyState title="No leads match these filters" description="Clear the search or filters to see everything." />
           ) : asTable ? (
-            <Card className="gap-0 overflow-hidden p-0">
+            <div className="space-y-3">
+            <div className={cardTablePanel}>
               <Table>
-                <TableHeader className="bg-muted [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-wide [&_th]:text-muted-foreground [&_th]:uppercase">
+                <TableHeader className={cardTableHead}>
                   <TableRow>
                     <TableHead>Lead</TableHead>
                     <TableHead>Stage</TableHead>
@@ -191,7 +202,9 @@ export default function LeadsPage() {
                   ))}
                 </TableBody>
               </Table>
-            </Card>
+            </div>
+            <p className="text-[11px] text-muted-foreground">Showing {leads.length} of {data?.data.length ?? 0} leads</p>
+            </div>
           ) : (
             <>
               <PipelineBoard leads={leads} onMove={moveLead} />
