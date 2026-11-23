@@ -16,6 +16,7 @@ export const DEFAULT_META: PageMeta = {
   keywords: ["AI receptionist", "home services software", "CRM", "scheduling", "quotes", "invoices", "job management"],
 }
 
+
 /** Patterns use React Router syntax. The first match wins, so list specific routes before general ones. */
 export const routeMeta: { pattern: string; meta: PageMeta }[] = [
   { pattern: "/login", meta: { title: "Sign in", description: "Sign in to Axirecode to manage calls, leads, appointments, quotes, contracts, invoices and jobs for your home service business.", index: true, keywords: ["login", "sign in", "Axirecode"] } },
