@@ -44,26 +44,32 @@ export function AssistantChat({ className, onNavigate }: { className?: string; o
       <div className="thin-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log" aria-live="polite" aria-label="Conversation with the Axire assistant">
         {messages.map((m) => <Bubble key={m.id} m={m} onNavigate={onNavigate} onHandoff={() => setHandoff(true)} />)}
         {ask.isPending && (
-          <div className="flex items-center gap-1.5 text-muted-foreground" aria-label="The assistant is typing">
-            <span className="size-1.5 animate-bounce rounded-full bg-current" /><span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:120ms]" /><span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:240ms]" />
+          <div className="flex items-end gap-2" aria-label="The assistant is typing">
+            <Avatar />
+            <span className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-muted px-4 py-3.5 text-muted-foreground"><span className="size-1.5 animate-bounce rounded-full bg-current" /><span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:120ms]" /><span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:240ms]" /></span>
           </div>
         )}
         {showSuggestions && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {suggestionsFor(pathname).map((s) => (
-              <button key={s} type="button" onClick={() => send(s)} className="cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 text-left text-[11px] font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{s}</button>
-            ))}
+          <div className="pt-2">
+            <p className="mb-2 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Try asking</p>
+            <div className="grid gap-2">
+              {suggestionsFor(pathname).map((s) => (
+                <button key={s} type="button" onClick={() => send(s)} className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-left text-xs font-medium outline-none transition-colors hover:border-foreground/30 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+                  {s}<Icon name="arrow" size={14} className="opacity-40 transition-[translate,opacity] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <div ref={end} />
       </div>
-      <form className="flex items-center gap-2 border-t border-border p-3" onSubmit={(e) => { e.preventDefault(); send(text) }}>
+      <form className="flex items-center gap-2 border-t border-border p-3 pb-2" onSubmit={(e) => { e.preventDefault(); send(text) }}>
         <label className="sr-only" htmlFor="assistant-input">Ask the assistant</label>
-        <input id="assistant-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask how anything works…" autoComplete="off" className="h-10 min-w-0 flex-1 rounded-lg border border-transparent bg-muted px-3 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground" />
-        <Button type="submit" size="sm" className="h-10 w-[72px]" disabled={!text.trim() || ask.isPending}>Send</Button>
+        <input id="assistant-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask how anything works…" autoComplete="off" className="h-11 min-w-0 flex-1 rounded-full border border-transparent bg-muted px-4 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground" />
+        <Button type="submit" aria-label="Send" className="size-11 rounded-full p-0" disabled={!text.trim() || ask.isPending}><Icon name="arrow" size={16} /></Button>
       </form>
       <div className="flex items-center justify-between gap-2 px-4 pb-3 text-[10px] text-muted-foreground">
-        <span>Answers come from the help articles · demo</span>
+        <span>Answers come from the help articles</span>
         <span className="flex gap-3">
           <button type="button" className="cursor-pointer underline-offset-2 hover:underline" onClick={() => setHandoff(true)}>Talk to a person</button>
           {messages.length > 1 && <button type="button" className="cursor-pointer underline-offset-2 hover:underline" onClick={() => dispatch(chatCleared())}>New chat</button>}
@@ -74,12 +80,17 @@ export function AssistantChat({ className, onNavigate }: { className?: string; o
   )
 }
 
+function Avatar() {
+  return <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Icon name="spark" size={13} /></span>
+}
+
 function Bubble({ m, onNavigate, onHandoff }: { m: ChatMessage; onNavigate?: () => void; onHandoff: () => void }) {
   const mine = m.role === "user"
   const sources = (m.sources ?? []).map(articleById).filter((a) => !!a)
   return (
-    <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
-      <div className={cn("max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-5", mine ? "bg-primary text-primary-foreground" : "bg-muted")}>
+    <div className={cn("flex items-end gap-2 animate-in fade-in-0 slide-in-from-bottom-1 duration-300 motion-reduce:animate-none", mine ? "justify-end" : "justify-start")}>
+      {!mine && <Avatar />}
+      <div className={cn("max-w-[84%] rounded-2xl px-3.5 py-2.5 text-xs leading-5", mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted")}>
         <p className="whitespace-pre-line">{m.text}</p>
         {sources.length > 0 && (
           <ul className="mt-3 space-y-1.5 border-t border-border pt-2.5">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Command as CommandPrimitive } from "cmdk"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { cn } from "@/lib/utils"
 import { Icon, type IconName } from "@/components/shared/icon"
 import { moduleGroups } from "@/app/config/modules"
 import { navItems } from "@/app/config/navigation"
@@ -23,6 +24,8 @@ interface Entry {
   icon: IconName
   keywords: string[]
   run: () => void
+  /** Destructive actions such as signing out are shown in red. */
+  danger?: boolean
 }
 
 /** Prefix and whole-word matches first, then substrings, then keywords. No scattered-letter fuzzy matches. */
@@ -92,6 +95,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         hint: "Account",
         icon: "logout",
         keywords: ["log out", "logout"],
+        danger: true,
         run: () => {
           dispatch(signedOut())
           queryClient.clear()
@@ -113,9 +117,9 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       value={`${e.label} ${e.hint}`}
       keywords={e.keywords}
       onSelect={() => choose(e)}
-      className="grid cursor-pointer grid-cols-[1.25rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-[selected=true]:bg-accent"
+      className={cn("grid cursor-pointer grid-cols-[1.25rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-[selected=true]:bg-accent", e.danger && "font-semibold text-destructive data-[selected=true]:bg-destructive-muted")}
     >
-      <Icon name={e.icon} />
+      <Icon name={e.icon} className={e.danger ? "icon-danger" : undefined} />
       <span className="truncate">{e.label}</span>
       <span className="text-right text-[11px] text-muted-foreground">{e.hint}</span>
     </CommandPrimitive.Item>

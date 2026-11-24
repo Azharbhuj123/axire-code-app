@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AnimatedValue } from "@/components/shared/animated-value"
 import { formatCurrency } from "@/utils/format"
 import type { DashboardSummary } from "../types"
 
@@ -22,7 +23,7 @@ export function PulseCard({ pulse, isLoading }: { pulse?: DashboardSummary["puls
         <dl className="my-auto grid grid-cols-2 gap-x-4 gap-y-6 py-6 sm:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label}>
-              <dd className="text-[28px] leading-9 font-semibold tracking-tight">{s.value}</dd>
+              <dd className="text-[28px] leading-9 font-semibold tracking-tight"><AnimatedValue value={s.value} /></dd>
               <dt className="mt-1.5 text-[11px] text-muted-foreground">{s.label}</dt>
             </div>
           ))}

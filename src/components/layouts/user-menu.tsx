@@ -124,7 +124,7 @@ export function UserMenu() {
             Help & support
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" className="h-9 cursor-pointer gap-3 rounded-lg px-2.5 text-xs font-semibold" onClick={signOut}>
-            <Icon name="logout" />
+            <Icon name="logout" className="icon-danger" />
             Sign out
           </DropdownMenuItem>
         </Section>

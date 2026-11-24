@@ -75,7 +75,7 @@ export function AppSidebar() {
         )}
         <Link to="/support" className="mt-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">Help &amp; support&nbsp; →</Link>
         <button type="button" onClick={signOut} className="mt-3 flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 text-left text-xs font-semibold text-destructive outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden">
-          <Icon name="logout" size={16} />Sign out{user?.name ? ` · ${user.name.split(" ")[0]}` : ""}
+          <Icon name="logout" size={16} className="icon-danger" />Sign out{user?.name ? ` · ${user.name.split(" ")[0]}` : ""}
         </button>
       </SidebarFooter>
       <SidebarRail />

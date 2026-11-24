@@ -193,3 +193,44 @@
     @apply font-sans;
   }
 }
+
+/* Tints a black glyph (<img> icons) to the destructive red. */
+.icon-danger { filter: invert(23%) sepia(62%) saturate(1800%) hue-rotate(336deg) brightness(88%); }
+
+/* Custom text selection: brand lime with ink text. On lime surfaces it inverts so the selection stays visible. */
+::selection { background: var(--primary); color: var(--primary-foreground); text-shadow: none; }
+.bg-primary ::selection, .bg-primary::selection { background: var(--ax-ink); color: var(--ax-lime); }
+input, textarea { caret-color: var(--ax-ink); }
+
+/* Minor motion, all CSS and all switched off for people who prefer reduced motion. Kept small on purpose. */
+@keyframes ax-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ax-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Cards in a grid and table rows rise in one after another. */
+  .grid > [data-slot="card"] { animation: ax-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .grid > [data-slot="card"]:nth-child(2) { animation-delay: 0.05s; }
+  .grid > [data-slot="card"]:nth-child(3) { animation-delay: 0.1s; }
+  .grid > [data-slot="card"]:nth-child(4) { animation-delay: 0.15s; }
+  .grid > [data-slot="card"]:nth-child(5) { animation-delay: 0.2s; }
+  .grid > [data-slot="card"]:nth-child(n + 6) { animation-delay: 0.25s; }
+  tbody tr { animation: ax-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  tbody tr:nth-child(2) { animation-delay: 0.03s; }
+  tbody tr:nth-child(3) { animation-delay: 0.06s; }
+  tbody tr:nth-child(4) { animation-delay: 0.09s; }
+  tbody tr:nth-child(5) { animation-delay: 0.12s; }
+  tbody tr:nth-child(6) { animation-delay: 0.15s; }
+  tbody tr:nth-child(n + 7) { animation-delay: 0.18s; }
+
+  /* Stat and summary cards lift a hair on hover. */
+  [data-slot="card"] { transition: translate 0.2s ease, border-color 0.2s ease; }
+  .grid > [data-slot="card"]:hover { translate: 0 -2px; }
+
+  /* Buttons dip slightly when pressed. */
+  [data-slot="button"]:not(:disabled):active { scale: 0.97; }
+  [data-slot="button"] { transition-property: color, background-color, border-color, box-shadow, opacity, scale; }
+
+  /* Progress bars fill in instead of snapping, and the sidebar icons nudge on hover. */
+  [data-slot="progress-indicator"] { transition-duration: 0.5s; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transform-origin: left; animation: ax-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  [data-sidebar="menu-button"] svg { transition: translate 0.2s ease; }
+  [data-sidebar="menu-button"]:hover svg { translate: 2px 0; }
+}

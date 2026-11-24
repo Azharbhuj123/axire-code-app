@@ -26,7 +26,10 @@ export default function AppLayout() {
             <ErrorBoundary resetKey={pathname}>
               <ModuleTabs />
               <Suspense fallback={<RouteFallback />}>
-                <Outlet />
+                {/* Pages ease in on every navigation: a short fade and a 4px rise. */}
+                <div key={pathname} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+                  <Outlet />
+                </div>
               </Suspense>
             </ErrorBoundary>
           </div>
