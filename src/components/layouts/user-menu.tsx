@@ -75,7 +75,7 @@ export function UserMenu() {
         <Avatar className="size-9">
           <AvatarFallback className="bg-gradient-to-br from-[#a9ce02] to-[#356013] text-xs font-semibold text-[#10150a]">{initialsOf(name) || "?"}</AvatarFallback>
         </Avatar>
-        <span className="hidden min-w-0 sm:block">
+        <span className="hidden min-w-0 xl:block">
           <span className="block max-w-36 truncate text-xs leading-4 font-semibold">{name}</span>
           {user?.role && <span className="block text-[10px] leading-4 text-muted-foreground capitalize">{user.role}</span>}
         </span>
