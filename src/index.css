@@ -457,7 +457,7 @@ html.electron input, html.electron textarea, html.electron [contenteditable], ht
 
 /* Phones: every DataTable row becomes its own card. The first cell is the title; the rest are "label  value" lines. */
 @media (max-width: 767px) {
-  .mobile-cards {
+  :is(.mobile-cards, [data-cards-wrap]) {
     background: transparent;
     border: 0;
     box-shadow: none;
@@ -465,11 +465,12 @@ html.electron input, html.electron textarea, html.electron [contenteditable], ht
     backdrop-filter: none;
     overflow: visible;
   }
-  .mobile-cards [data-slot="table-container"] { overflow: visible; }
-  .mobile-cards table, .mobile-cards tbody { display: block; width: 100%; }
-  .mobile-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .mobile-cards tbody { display: grid; gap: 0.75rem; }
-  .mobile-cards tbody tr {
+  :is(.mobile-cards, [data-cards-wrap]) [data-slot="table-container"] { overflow: visible; }
+  [data-cards-wrap] { overflow: visible !important; }
+  :is(.mobile-cards, [data-cards-wrap]) table, :is(.mobile-cards, [data-cards-wrap]) tbody { display: block; width: 100% !important; min-width: 0 !important; }
+  :is(.mobile-cards, [data-cards-wrap]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :is(.mobile-cards, [data-cards-wrap]) tbody { display: grid; gap: 0.75rem; }
+  :is(.mobile-cards, [data-cards-wrap]) tbody tr {
     display: block;
     padding: 0.875rem 1rem;
     border: 1px solid var(--glass-border);
@@ -479,8 +480,8 @@ html.electron input, html.electron textarea, html.electron [contenteditable], ht
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
   }
-  .mobile-cards tbody tr[data-state="selected"] { background-color: var(--row-selected); }
-  .mobile-cards tbody td {
+  :is(.mobile-cards, [data-cards-wrap]) tbody tr[data-state="selected"] { background-color: var(--row-selected); }
+  :is(.mobile-cards, [data-cards-wrap]) tbody td {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -490,8 +491,8 @@ html.electron input, html.electron textarea, html.electron [contenteditable], ht
     white-space: normal;
     text-align: right;
   }
-  .mobile-cards tbody td:first-child { display: block; padding: 0 0 0.5rem !important; margin-bottom: 0.25rem; border-bottom: 1px solid var(--row-line); text-align: left; font-size: 15px; }
-  .mobile-cards tbody td[data-label]:not(:first-child)::before {
+  :is(.mobile-cards, [data-cards-wrap]) tbody td:first-child { display: block; padding: 0 0 0.5rem !important; margin-bottom: 0.25rem; border-bottom: 1px solid var(--row-line); text-align: left; font-size: 15px; }
+  :is(.mobile-cards, [data-cards-wrap]) tbody td[data-label]:not(:first-child)::before {
     content: attr(data-label);
     flex-shrink: 0;
     font-size: 11px;
@@ -501,5 +502,28 @@ html.electron input, html.electron textarea, html.electron [contenteditable], ht
     color: var(--muted-foreground);
     text-align: left;
   }
-  .mobile-cards tbody td:empty { display: none; }
+  :is(.mobile-cards, [data-cards-wrap]) tbody td:empty { display: none; }
+}
+
+/* Tab bars scroll sideways on one row instead of wrapping into a lopsided pill. */
+nav[class*="rounded-full"][class*="overflow-x-auto"], [data-slot="tabs-list"] { scrollbar-width: none; }
+nav[class*="rounded-full"][class*="overflow-x-auto"]::-webkit-scrollbar, [data-slot="tabs-list"]::-webkit-scrollbar { display: none; }
+
+/* Phone KPI cards: two across, compact, no corner glyph. */
+@media (max-width: 639px) {
+  .grid:has(> [data-stat]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  [data-stat] { padding: 0.875rem 1rem; border-radius: 18px; }
+  [data-stat] [data-icon] { display: none; }
+  [data-stat] > div:first-child p { font-size: 13px; }
+  [data-stat] > p:nth-of-type(1), [data-stat] > p:first-of-type { margin-top: 0.375rem; font-size: 26px; line-height: 32px; }
+  [data-stat] > p:last-of-type:not(:first-of-type) { margin-top: 0.25rem; font-size: 12px; }
+}
+
+/* Phones: fixed-width buttons and right-aligned action groups (header action rows across pages) fill the row instead of leaving gaps. */
+@media (max-width: 639px) {
+  [data-slot="button"][class*="w-["] { width: auto; min-width: 7.5rem; max-width: 100%; }
+  div.ml-auto.flex:has(> [data-slot="button"]) { margin-left: 0; width: 100%; }
+  div.ml-auto.flex:has(> [data-slot="button"]) > [data-slot="button"] { flex: 1 1 0; min-width: 0; white-space: normal; }
+  button.ml-auto[data-slot="button"], a.ml-auto[data-slot="button"] { margin-left: 0; }
+  .flex-wrap > [data-slot="button"][class*="w-["]:first-child:has(+ .ml-auto) { flex: 1 1 100%; }
 }

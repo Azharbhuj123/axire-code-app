@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cardTableHead, cardTablePanel } from "@/components/data-table/card-table-styles"
 import { FilterDrawer } from "@/components/shared/filter-drawer"
+import { MobilePipeline } from "./mobile-pipeline"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Dropdown } from "@/components/forms/dropdown"
 import { pageTabBarClass, pageTabClass } from "@/components/layouts/page-tab-styles"
@@ -83,7 +84,16 @@ export default function LeadsPage() {
 
   return (
     <>
-      <PageHeader title="Leads & pipeline" description="Turn new conversations into your next job." actions={<BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />} />
+      <PageHeader
+        title="Leads & pipeline"
+        description={isMobile && s ? `${formatCurrency(s.openPipelineValue)} open · ${s.activeLeads} active · ${s.winRatePercent}% win rate` : "Turn new conversations into your next job."}
+        actions={
+          <>
+            <BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />
+            <Button aria-label="Add lead" className="size-11 px-0 text-xl md:hidden" onClick={() => setAdding(true)}>+</Button>
+          </>
+        }
+      />
       <nav aria-label="Leads views" className={pageTabBarClass}>
         {views.map((v) => (
           <Link key={v.id} to={v.to} aria-current={view === v.id ? "page" : undefined} className={pageTabClass(view === v.id)}>
@@ -140,11 +150,11 @@ export default function LeadsPage() {
         </Popover>
         )}
         {view !== "all" && (
-          <Button variant="secondary" className="w-[150px]" aria-pressed={asTable} onClick={() => set({ layout: asTable ? null : "table" })}>
+          <Button variant="secondary" className="w-[150px] max-md:hidden" aria-pressed={asTable} onClick={() => set({ layout: asTable ? null : "table" })}>
             {asTable ? "Board view" : "Table view"}
           </Button>
         )}
-        <Button className="ml-auto w-[150px]" onClick={() => setAdding(true)}>
+        <Button className="ml-auto w-[150px] max-md:hidden" onClick={() => setAdding(true)}>
           Add lead
         </Button>
       </div>
@@ -153,7 +163,7 @@ export default function LeadsPage() {
         <ErrorState title="We couldn’t load your leads" description="Check your connection and try again." details={error.message} onRetry={() => void refetch()} />
       ) : (
         <div className="space-y-5">
-          <Card className="grid grid-cols-2 gap-0 p-0 sm:grid-cols-4 [&>div+div]:border-l [&>div]:border-border">
+          <Card className="grid grid-cols-2 gap-0 p-0 max-md:hidden sm:grid-cols-4 [&>div+div]:border-l [&>div]:border-border">
             {isLoading || !s ? (
               <Skeleton className="col-span-full m-5 h-12" />
             ) : (
@@ -225,8 +235,8 @@ export default function LeadsPage() {
             </div>
           ) : (
             <>
-              <PipelineBoard leads={leads} onMove={moveLead} />
-              <p className="text-[11px] text-muted-foreground">Scroll horizontally for all eight stages · Drag a card to change its status, or use the card menu</p>
+              {isMobile ? <MobilePipeline leads={leads} onMove={moveLead} /> : <><PipelineBoard leads={leads} onMove={moveLead} />
+              <p className="text-[11px] text-muted-foreground">Scroll horizontally for all eight stages · Drag a card to change its status, or use the card menu</p></>}
             </>
           )}
         </div>

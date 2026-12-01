@@ -1,12 +1,14 @@
+const RELEASE = "https://github.com/Azharbhuj123/axire-code-app/releases/latest/download"
+
 export const env = {
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api",
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",
   /** Shows the "Demo mode" labels from the design. Off by default. */
   demoMode: import.meta.env.VITE_DEMO_MODE === "true",
-  /** Desktop app installers. Set per-OS URLs at build time; the fallback is the GitHub releases page. */
+  /** Desktop installers: direct download links to the latest GitHub release (fixed file names). Override per OS at build time. */
   desktop: {
-    releases: "https://github.com/Azharbhuj123/axire-code-app/releases/latest",
-    mac: import.meta.env.VITE_DESKTOP_DOWNLOAD_MAC as string | undefined,
-    windows: import.meta.env.VITE_DESKTOP_DOWNLOAD_WINDOWS as string | undefined,
-    linux: import.meta.env.VITE_DESKTOP_DOWNLOAD_LINUX as string | undefined,
+    mac: (import.meta.env.VITE_DESKTOP_DOWNLOAD_MAC as string | undefined) ?? `${RELEASE}/Axirecode-macOS-arm64.dmg`,
+    macIntel: `${RELEASE}/Axirecode-macOS-x64.dmg`,
+    windows: (import.meta.env.VITE_DESKTOP_DOWNLOAD_WINDOWS as string | undefined) ?? `${RELEASE}/Axirecode-Windows-x64.exe`,
+    linux: (import.meta.env.VITE_DESKTOP_DOWNLOAD_LINUX as string | undefined) ?? `${RELEASE}/Axirecode-Linux-x64.AppImage`,
   },
 } as const

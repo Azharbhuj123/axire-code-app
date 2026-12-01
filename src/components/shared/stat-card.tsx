@@ -16,7 +16,7 @@ interface Props {
 /** Figma: Data / Metric card. */
 export function StatCard({ label, value, detail, icon, isLoading }: Props) {
   return (
-    <Card className="gap-0 p-5">
+    <Card data-stat className="gap-0 p-5">
       <div className="flex items-start justify-between">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         {icon && <Icon name={icon} />}

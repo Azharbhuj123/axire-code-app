@@ -64,6 +64,10 @@ function RouteError() {
   )
 }
 
+/** The sidebar group a page belongs to, so the breadcrumb says where you are ("Grow & Optimize" for Automations), not one label for a whole list of pages. */
+const crumbFor = (path: string, fallback: string) =>
+  moduleGroups.find((g) => g.pages.some((p) => p.path !== "/" && (path === p.path || path.startsWith(`${p.path}/`))))?.label ?? fallback
+
 const withSuspense = (el: React.ReactNode) => <Suspense fallback={<RouteFallback />}>{el}</Suspense>
 
 const RootLayout = () => (
@@ -101,7 +105,7 @@ const router = createBrowserRouter([
                 ] as const
               ).map(([path, page]) => ({
                 path,
-                handle: { crumb: "AI & Communication", moduleTabs: false } satisfies RouteHandle,
+                handle: { crumb: crumbFor(path, "AI & Communication"), moduleTabs: false } satisfies RouteHandle,
                 element: withSuspense(page),
               })),
               ...(
@@ -115,7 +119,7 @@ const router = createBrowserRouter([
                 ] as const
               ).map(([path, page]) => ({
                 path,
-                handle: { crumb: "Customer Management", moduleTabs: false } satisfies RouteHandle,
+                handle: { crumb: crumbFor(path, "Customer Management"), moduleTabs: false } satisfies RouteHandle,
                 element: withSuspense(page),
               })),
               ...(
@@ -127,7 +131,7 @@ const router = createBrowserRouter([
                 ] as const
               ).map(([path, page]) => ({
                 path,
-                handle: { crumb: "Scheduling", moduleTabs: false } satisfies RouteHandle,
+                handle: { crumb: crumbFor(path, "Scheduling"), moduleTabs: false } satisfies RouteHandle,
                 element: withSuspense(page),
               })),
               ...(
@@ -156,7 +160,7 @@ const router = createBrowserRouter([
                 ] as const
               ).map(([path, page]) => ({
                 path,
-                handle: { crumb: "Customer Management", moduleTabs: false } satisfies RouteHandle,
+                handle: { crumb: crumbFor(path, "Customer Management"), moduleTabs: false } satisfies RouteHandle,
                 element: withSuspense(page),
               })),
               // Every other page in the module map; placeholders until its feature module exists.

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
-import { api } from "@/services/api/client"
 import type { SessionUser } from "@/store/slices/auth-slice"
 import type { LoginValues } from "../schemas"
+import { loginWithApi } from "@/services/api/session"
 import { devLogin } from "./dev-login"
 
 export interface LoginResponse {
@@ -15,6 +15,6 @@ export const useLogin = () =>
         const dev = devLogin(values)
         if (dev) return dev
       }
-      return api.post<LoginResponse>("/auth/login", values)
+      return loginWithApi(values)
     },
   })

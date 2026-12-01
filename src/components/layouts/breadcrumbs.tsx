@@ -19,7 +19,7 @@ export function Breadcrumbs() {
 
   return (
     <Breadcrumb>
-      <BreadcrumbList className="gap-1 text-xs sm:gap-1">
+      <BreadcrumbList className="flex-nowrap gap-1 text-xs whitespace-nowrap sm:gap-1 sm:flex-nowrap">
         {crumbs.map((c, i) => (
           <Fragment key={`${i}-${c.label}`}>
             {i > 0 && <BreadcrumbSeparator><Icon name="chevron" size={14} /></BreadcrumbSeparator>}

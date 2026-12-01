@@ -19,7 +19,7 @@ export function AgentControlCard() {
   const tone = voices.find((v) => v.value === config.personality.voice)?.tone
 
   return (
-    <section className="relative flex min-h-[270px] flex-col justify-between gap-8 overflow-hidden rounded-xl bg-inverse p-6 text-inverse-foreground">
+    <section className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-xl bg-inverse p-5 md:min-h-[270px] md:gap-8 md:p-6 text-inverse-foreground">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <span
@@ -30,7 +30,7 @@ export function AgentControlCard() {
           >
             ● {active ? `Active${env.demoMode ? " · Demo agent" : ""}` : "Paused"}
           </span>
-          <h2 className="mt-12 text-[27px] leading-8 font-semibold tracking-tight">
+          <h2 className="mt-4 text-[24px] leading-8 md:mt-12 md:text-[27px] font-semibold tracking-tight">
             Meet your hardest-working
             <br />
             team member.
@@ -54,18 +54,19 @@ export function AgentControlCard() {
           </p>
         </div>
         <div className="flex items-center justify-center xl:pr-6">
+          <VoiceWaveform count={36} barWidth={5} gap={4} maxHeight={64} active={active} className="flex md:hidden" />
           <VoiceWaveform count={45} barWidth={4} gap={0.89} maxHeight={104} active={active} className="hidden md:flex" />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button className="w-[150px]" onClick={() => navigate("/ai-receptionist/test")}>
+      <div className="grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap sm:gap-4">
+        <Button className="sm:w-[150px]" onClick={() => navigate("/ai-receptionist/test")}>
           Test a call
         </Button>
-        <Button variant="secondary" className="w-[150px]" aria-pressed={!active} onClick={() => dispatch(agentActiveChanged(!active))}>
+        <Button variant="secondary" className="sm:w-[150px]" aria-pressed={!active} onClick={() => dispatch(agentActiveChanged(!active))}>
           {active ? "Pause agent" : "Resume agent"}
         </Button>
-        <p className="ml-auto text-[9px] font-medium tracking-wide uppercase">Simulation · No live telephony</p>
+        <p className="col-span-2 text-[9px] sm:ml-auto font-medium tracking-wide uppercase">Simulation · No live telephony</p>
       </div>
     </section>
   )

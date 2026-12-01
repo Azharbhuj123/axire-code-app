@@ -35,8 +35,8 @@ function updated(iso: string) {
 
 function Summary({ label, value, detail, loading }: { label: string; value: string; detail: string; loading: boolean }) {
   return (
-    <Card className="gap-0 p-5">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+    <Card data-stat className="gap-0 p-5">
+      <div><p className="text-xs font-medium text-muted-foreground">{label}</p></div>
       {loading ? <Skeleton className="mt-3 h-9 w-24" /> : <p className="mt-2 text-[29px] leading-9 font-semibold tracking-tight">{value}</p>}
       <p className="mt-2 text-[11px] font-medium text-success">{detail}</p>
     </Card>
@@ -127,8 +127,8 @@ export default function QuotationsPage() {
                 <EmptyState title="No quotations match" description="Try another status, date range or search." />
               ) : (
                 <div className="mt-4 overflow-x-auto">
-                  <div className="min-w-[520px]">
-                    <div className="grid grid-cols-[minmax(0,1.6fr)_90px_110px_90px] gap-3 px-3 pb-2 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                  <div className="md:min-w-[520px]">
+                    <div className="grid grid-cols-[minmax(0,1.6fr)_90px_110px_90px] gap-3 px-3 pb-2 max-md:hidden text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
                       <span>Customer / Quotation</span>
                       <span>Amount</span>
                       <span>Status</span>
@@ -141,7 +141,7 @@ export default function QuotationsPage() {
                             type="button"
                             aria-pressed={selected?.id === x.id}
                             onClick={() => set({ quote: x.id })}
-                            className={cn("grid w-full cursor-pointer grid-cols-[minmax(0,1.6fr)_90px_110px_90px] items-center gap-3 rounded-lg border-t border-border px-3 py-3.5 text-left outline-none first:border-t-0 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring", selected?.id === x.id && "bg-accent/60")}
+                            className={cn("grid w-full cursor-pointer grid-cols-[minmax(0,1.6fr)_90px_110px_90px] items-center gap-3 rounded-lg border-t max-md:mb-3 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:rounded-[18px] max-md:border max-md:bg-card max-md:px-4 max-md:py-3 border-border px-3 py-3.5 text-left outline-none first:border-t-0 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring", selected?.id === x.id && "bg-accent/60")}
                           >
                             <span className="min-w-0">
                               <span className="block truncate text-xs font-semibold">{x.customerName}</span>
@@ -149,11 +149,11 @@ export default function QuotationsPage() {
                                 {x.number} · {x.project}
                               </span>
                             </span>
-                            <span className="text-xs font-semibold tabular-nums">{formatCurrency(quoteTotals(x).total)}</span>
-                            <Badge variant={tone[x.status]} className="h-[25px] w-fit text-[10px]">
+                            <span className="text-xs font-semibold tabular-nums max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:text-[15px]">{formatCurrency(quoteTotals(x).total)}</span>
+                            <Badge variant={tone[x.status]} className="h-[25px] w-fit text-[10px] max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end">
                               {quoteStatusLabels[x.status]}
                             </Badge>
-                            <span className="text-[11px] text-muted-foreground">{updated(x.updatedAt)}</span>
+                            <span className="text-[11px] text-muted-foreground max-md:hidden">{updated(x.updatedAt)}</span>
                           </button>
                         </li>
                       ))}

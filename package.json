@@ -1,7 +1,7 @@
 {
   "name": "dashboard",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -70,7 +70,10 @@
   },
   "main": "electron/main.cjs",
   "description": "Axirecode: the AI-powered business OS for home service companies",
-  "author": "Axirecode",
+  "author": {
+    "name": "Axirecode",
+    "email": "hello@axirecode.com"
+  },
   "build": {
     "appId": "com.axirecode.desktop",
     "productName": "Axirecode",
@@ -90,13 +93,15 @@
         "dmg",
         "zip"
       ],
-      "icon": "build/icon.icns"
+      "icon": "build/icon.icns",
+      "artifactName": "Axirecode-macOS-${arch}.${ext}"
     },
     "win": {
       "target": [
         "nsis"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "artifactName": "Axirecode-Windows-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -108,7 +113,10 @@
         "deb"
       ],
       "category": "Office",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "maintainer": "Axirecode <hello@axirecode.com>",
+      "artifactName": "Axirecode-Linux-x64.${ext}"
     }
-  }
+  },
+  "homepage": "https://github.com/Azharbhuj123/axire-code-app"
 }
