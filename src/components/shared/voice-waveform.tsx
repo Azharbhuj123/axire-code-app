@@ -42,7 +42,7 @@ export function VoiceWaveform({ count = 45, heights, barWidth = 4, gap = 4, maxH
                 ? { animationDuration: `${820 + ((i * 137) % 700)}ms`, animationDelay: `-${(i * 211) % 1200}ms` }
                 : { transform: "scaleY(0.22)" }),
             }}
-            className={cn("transition-transform duration-300", active && "voice-bar", accent ? "border border-border bg-white" : "bg-primary")}
+            className={cn("transition-transform duration-300", active && "voice-bar", accent ? "bg-chart-3" : "bg-primary")}
           />
         )
       })}

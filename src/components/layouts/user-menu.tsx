@@ -73,7 +73,7 @@ export function UserMenu() {
         className="group flex h-11 cursor-pointer items-center gap-3 rounded-lg py-1 pr-2 pl-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted"
       >
         <Avatar className="size-9">
-          <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{initialsOf(name) || "?"}</AvatarFallback>
+          <AvatarFallback className="bg-gradient-to-br from-[#a9ce02] to-[#356013] text-xs font-semibold text-[#10150a]">{initialsOf(name) || "?"}</AvatarFallback>
         </Avatar>
         <span className="hidden min-w-0 sm:block">
           <span className="block max-w-36 truncate text-xs leading-4 font-semibold">{name}</span>
@@ -124,7 +124,7 @@ export function UserMenu() {
             Help & support
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" className="h-9 cursor-pointer gap-3 rounded-lg px-2.5 text-xs font-semibold" onClick={signOut}>
-            <Icon name="logout" className="icon-danger" />
+            <Icon name="logout" className="text-destructive" />
             Sign out
           </DropdownMenuItem>
         </Section>

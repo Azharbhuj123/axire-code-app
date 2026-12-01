@@ -8,13 +8,13 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-success-muted text-success",
-        success: "bg-success-muted text-success",
-        warning: "bg-warning-muted text-warning",
+        default: "border-success-border bg-success-muted text-success",
+        success: "border-success-border bg-success-muted text-success",
+        warning: "border-warning/30 bg-warning-muted text-warning",
         secondary: "bg-muted text-muted-foreground",
         neutral: "bg-muted text-muted-foreground",
         destructive:
-          "bg-destructive-muted text-destructive",
+          "border-destructive/30 bg-destructive-muted text-destructive",
         outline:
           "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:

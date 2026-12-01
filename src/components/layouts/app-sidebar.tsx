@@ -4,7 +4,7 @@ import {
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
 } from "@/components/ui/sidebar"
 import { Icon } from "@/components/shared/icon"
-import logo from "@/assets/brand/axirecode-logo-clean.png"
+import { Wordmark } from "@/components/shared/wordmark"
 import mark from "@/assets/brand/axirecode-mark.png"
 import { navSections } from "@/app/config/navigation"
 import { env } from "@/app/config/env"
@@ -31,14 +31,14 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="gap-4 p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
-        <img src={logo} alt="Axirecode" className="h-[53px] w-full object-contain object-left group-data-[collapsible=icon]:hidden" />
+        <Wordmark className="px-1 text-[26px] group-data-[collapsible=icon]:hidden" />
         <img src={mark} alt="Axirecode" className="hidden size-10 object-contain group-data-[collapsible=icon]:block" />
         <WorkspaceSelector organization={user?.organization} />
       </SidebarHeader>
       <SidebarContent className="gap-0 px-2 group-data-[collapsible=icon]:px-0">
         {sections.map((section) => (
           <SidebarGroup key={section.label} className="p-1 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:py-1">
-            <SidebarGroupLabel className="h-6 px-3 text-[9px] font-semibold tracking-wide text-muted-foreground uppercase">
+            <SidebarGroupLabel className="h-6 px-3 text-[10.5px] font-semibold tracking-[0.12em] text-faint uppercase">
               {section.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -51,7 +51,7 @@ export function AppSidebar() {
                           isActive={isActive}
                           tooltip={item.title}
                           render={<span />}
-                          className="h-[34px] cursor-pointer gap-2.5 rounded-lg px-3 text-xs font-medium data-active:bg-primary data-active:text-primary-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+                          className="h-9 cursor-pointer gap-2.5 rounded-[10px] px-3 text-[13px] font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
                         >
                           <Icon name={item.icon} />
                           <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
@@ -75,7 +75,7 @@ export function AppSidebar() {
         )}
         <Link to="/support" className="mt-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">Help &amp; support&nbsp; →</Link>
         <button type="button" onClick={signOut} className="mt-3 flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 text-left text-xs font-semibold text-destructive outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden">
-          <Icon name="logout" size={16} className="icon-danger" />Sign out{user?.name ? ` · ${user.name.split(" ")[0]}` : ""}
+          <Icon name="logout" size={16} className="text-destructive" />Sign out{user?.name ? ` · ${user.name.split(" ")[0]}` : ""}
         </button>
       </SidebarFooter>
       <SidebarRail />

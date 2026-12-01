@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/forms/password-input"
 import { Label } from "@/components/ui/label"
 import { Icon, type IconName } from "@/components/shared/icon"
-import logo from "@/assets/brand/axirecode-logo-clean.png"
+import { Wordmark } from "@/components/shared/wordmark"
+import { ThemeSwitcher } from "@/components/shared/theme-switcher"
 import { useAppDispatch } from "@/app/store/hooks"
 import { signedIn } from "@/store/slices/auth-slice"
 import { ApiError } from "@/services/api/client"
@@ -63,7 +64,7 @@ export default function LoginPage() {
           <ul className="mt-10 space-y-6">
             {highlights.map((h) => (
               <li key={h.title} className="flex gap-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Icon name={h.icon} size={20} className="invert" /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Icon name={h.icon} size={20} className="text-primary" /></span>
                 <span><span className="block text-[13px] font-semibold">{h.title}</span><span className="mt-1 block text-xs leading-5 text-inverse-foreground/70">{h.text}</span></span>
               </li>
             ))}
@@ -76,14 +77,15 @@ export default function LoginPage() {
         </dl>
       </aside>
 
-      <main className="grid place-items-center bg-background p-6 sm:p-10">
-        <div className="w-full max-w-[400px]">
-          <img src={logo} alt="Axirecode" className="h-11 w-auto mix-blend-multiply" />
-          <h1 className="mt-10 text-[30px] leading-9 font-semibold tracking-tight">Welcome back</h1>
+      <main className="relative grid place-items-center p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-10">
+        <ThemeSwitcher compact className="absolute top-4 right-4" />
+        <div className="glass w-full max-w-[440px] rounded-[22px] p-7 sm:p-9">
+          <Wordmark className="text-[30px]" />
+          <h1 className="mt-8 text-[30px] leading-9 font-[650] tracking-[-0.02em]">Welcome back</h1>
           <p className="mt-2 text-sm text-muted-foreground">Sign in to run today’s calls, jobs and payments.</p>
 
           {DEMO && (
-            <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs leading-5 text-muted-foreground">
+            <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-muted px-4 py-3 text-xs leading-5 text-muted-foreground">
               <p><span className="font-semibold text-foreground">Demo account</span><br />{DEV_CREDENTIALS.email} / {DEV_CREDENTIALS.password}</p>
               <Button type="button" variant="secondary" size="sm" onClick={() => { setValue("email", DEV_CREDENTIALS.email, { shouldValidate: true }); setValue("password", DEV_CREDENTIALS.password, { shouldValidate: true }) }}>Fill demo details</Button>
             </div>
@@ -92,7 +94,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5" noValidate>
             <div className="space-y-2">
               <Label htmlFor="email" className="text-[11px] font-semibold">Email</Label>
-              <Input id="email" type="email" autoComplete="email" placeholder="you@company.com" className="h-11 rounded-lg border-border bg-card text-sm" aria-invalid={!!errors.email} {...register("email")} />
+              <Input id="email" type="email" autoComplete="email" placeholder="you@company.com" className="h-11 text-sm" aria-invalid={!!errors.email} {...register("email")} />
               {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
             </div>
             <div className="space-y-2">

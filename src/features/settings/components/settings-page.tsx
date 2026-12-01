@@ -16,6 +16,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { ErrorState } from "@/components/shared/error-state"
 import { Icon } from "@/components/shared/icon"
 import { PageHeader } from "@/components/shared/page-header"
+import { ThemeSwitcher } from "@/components/shared/theme-switcher"
 import { TimePicker } from "@/features/calendar/components/time-picker"
 import { filledField } from "@/features/onboarding/field-styles"
 import { useBusinessTimezone } from "@/hooks/use-business-timezone"
@@ -185,6 +186,11 @@ function SettingsTab({ data, onEditProfile }: { data: BusinessSettings; onEditPr
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="space-y-5">
+        <Card className="gap-0 p-6">
+          <h3 className="text-lg font-semibold">Appearance</h3>
+          <p className="mt-1 mb-4 text-xs text-muted-foreground">Light, dark, or follow your device. Saved on this device.</p>
+          <ThemeSwitcher className="self-start" />
+        </Card>
         <Card className="gap-0 p-6"><h3 className="text-lg font-semibold">Notifications & security</h3><PreferencesCard data={data} /></Card>
         <Card className="gap-0 p-6">
           <h3 className="text-lg font-semibold">Notification channels</h3>

@@ -11,7 +11,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
     // One copy of React, so a re-optimised dependency can never pull in a second one.
-    dedupe: ['react', 'react-dom'],
+    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
   },
   // Pre-bundle dependencies that are only imported by lazy routes. Otherwise Vite discovers them mid-session,
   // re-optimises, and an open tab ends up with mixed React copies ("Cannot read properties of null (reading 'useContext')").

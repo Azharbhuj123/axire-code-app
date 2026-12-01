@@ -21,7 +21,7 @@ export function StatCard({ label, value, detail, icon, isLoading }: Props) {
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         {icon && <Icon name={icon} />}
       </div>
-      {isLoading ? <Skeleton className="mt-3 h-8 w-24" /> : <p className="mt-3 text-[29px] leading-9 font-semibold">{typeof value === "string" || typeof value === "number" ? <AnimatedValue value={value} /> : value}</p>}
+      {isLoading ? <Skeleton className="mt-3 h-8 w-24" /> : <p className="mt-3 text-[30px] leading-9 font-[650] tracking-[-0.02em]">{typeof value === "string" || typeof value === "number" ? <AnimatedValue value={value} /> : value}</p>}
       {isLoading ? <Skeleton className="mt-3 h-3 w-40" /> : detail && <p className="mt-3 text-[11px] font-medium text-success">{detail}</p>}
     </Card>
   )

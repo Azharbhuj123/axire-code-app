@@ -1,2 +1,2 @@
 /** Figma setup fields: 42px, filled with the page background tone, no border until focus or error. */
-export const filledField = "h-[42px] border-transparent bg-muted text-xs data-[size=default]:h-[42px]"
+export const filledField = "min-h-11 border-input bg-input-bg text-xs data-[size=default]:min-h-11"

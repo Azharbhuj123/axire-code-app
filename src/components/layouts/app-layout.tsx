@@ -22,7 +22,7 @@ export default function AppLayout() {
       <SidebarInset className="h-svh min-h-0 overflow-hidden">
         <Topbar />
         <ScrollArea className="min-h-0 flex-1">
-          <div className="p-4 pb-24 md:p-8">
+          <div className="p-4 pb-28 md:p-8 md:pb-8">
             <ErrorBoundary resetKey={pathname}>
               <ModuleTabs />
               <Suspense fallback={<RouteFallback />}>

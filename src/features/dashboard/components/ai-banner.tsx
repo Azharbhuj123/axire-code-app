@@ -12,7 +12,7 @@ const BARS = [9.6, 45.9, 17.6, 30.9, 15.8, 10.2, 17.3, 23, 35.6, 23.9, 46.5, 15.
 export function AiBanner({ summary, isLoading }: { summary?: DashboardSummary["aiSummary"]; isLoading?: boolean }) {
   return (
     <section className="flex min-h-[88px] flex-wrap items-center gap-x-5 gap-y-4 rounded-xl bg-inverse px-6 py-5 text-inverse-foreground">
-      <Icon name="spark" size={26} className="invert" />
+      <Icon name="spark" size={26} className="text-primary" />
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="text-lg font-semibold">Your AI is on it.</h2>
         {isLoading || !summary ? (

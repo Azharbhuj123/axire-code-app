@@ -26,11 +26,11 @@ export function SupportWidget() {
   return (
     <div className="fixed right-4 bottom-20 z-40 md:right-5 md:bottom-5 flex flex-col items-end gap-3">
       {open && (
-        <section role="dialog" aria-label="Axire assistant" className={cn("flex origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none transition-[width,height] ease-out", big ? "h-[min(760px,calc(100svh-7rem))] w-[min(720px,calc(100vw-2.5rem))]" : "h-[min(600px,calc(100svh-11rem))] w-[min(400px,calc(100vw-2.5rem))]")}>
+        <section role="dialog" aria-label="Axire assistant" className={cn("flex origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-xl animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none transition-[width,height] ease-out", big ? "h-[min(760px,calc(100svh-7rem))] w-[min(720px,calc(100vw-2.5rem))]" : "h-[min(600px,calc(100svh-11rem))] w-[min(400px,calc(100vw-2.5rem))]")}>
           <header className="flex items-center justify-between gap-3 bg-primary px-4 py-4 text-primary-foreground">
             <div className="flex items-center gap-3">
               <span className="relative grid size-10 place-items-center rounded-full bg-inverse text-inverse-foreground">
-                <Icon name="spark" size={18} className="invert" />
+                <Icon name="spark" size={18} className="text-primary" />
                 <span aria-hidden className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-primary bg-success" />
               </span>
               <div><p className="text-sm font-semibold">Axire assistant</p><p className="text-[11px] text-primary-foreground/70">Online · usually replies instantly</p></div>

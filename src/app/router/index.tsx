@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react"
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError } from "react-router-dom"
 import { RouteMeta } from "@/app/seo/route-meta-tags"
+import { TitleBar } from "@/components/layouts/title-bar"
 import AppLayout from "@/components/layouts/app-layout"
 import { NotFoundPage } from "@/components/shared/not-found-page"
 import { ErrorState } from "@/components/shared/error-state"
@@ -68,6 +69,7 @@ const withSuspense = (el: React.ReactNode) => <Suspense fallback={<RouteFallback
 const RootLayout = () => (
   <>
     <RouteMeta />
+    <TitleBar />
     <Outlet />
   </>
 )

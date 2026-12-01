@@ -53,7 +53,7 @@ function layoutDay(items: Appointment[]) {
 }
 
 const tone = (a: Appointment, highlighted: boolean) =>
-  a.status === "cancelled" ? "bg-muted text-muted-foreground line-through" : highlighted ? "bg-primary" : a.status === "confirmed" && a.kind !== "internal" ? "bg-accent" : "bg-muted"
+  a.status === "cancelled" ? "bg-muted text-muted-foreground line-through" : highlighted ? "bg-primary text-primary-foreground" : a.status === "confirmed" && a.kind !== "internal" ? "bg-accent" : "bg-muted"
 
 export default function CalendarPage() {
   const [timezone, setTimezone] = useBusinessTimezone()
@@ -188,8 +188,8 @@ export default function CalendarPage() {
                           }}
                         >
                           <p className="truncate text-[11px] font-semibold">{a.customerName}</p>
-                          <p className="truncate text-[10px] text-muted-foreground">{a.title}</p>
-                          {a.endMinutes - a.startMinutes >= 60 && <p className="mt-1 truncate text-[9px] font-medium text-success">{fmtRange(a.startMinutes, a.endMinutes)}</p>}
+                          <p className={cn("truncate text-[10px]", a.id === nextUp && d === selected ? "text-primary-foreground/75" : "text-muted-foreground")}>{a.title}</p>
+                          {a.endMinutes - a.startMinutes >= 60 && <p className={cn("mt-1 truncate text-[9px] font-medium", a.id === nextUp && d === selected ? "text-primary-foreground" : "text-success")}>{fmtRange(a.startMinutes, a.endMinutes)}</p>}
                         </Link>
                       ))}
                     </div>
@@ -231,7 +231,7 @@ export default function CalendarPage() {
                     >
                       <span className={cn("text-[13px] font-medium", d === today && "font-bold text-success")}>{toDate(d).getDate()}</span>
                       {items.slice(0, 2).map((a, i) => (
-                        <span key={a.id} className={cn("truncate rounded-[5px] px-1.5 py-1 text-[9px] font-medium", i === 0 && d === selected ? "bg-primary" : "bg-muted")}>
+                        <span key={a.id} className={cn("truncate rounded-[5px] px-1.5 py-1 text-[9px] font-medium", i === 0 && d === selected ? "bg-primary text-primary-foreground" : "bg-muted")}>
                           {fmtMinutes(a.startMinutes).replace(":00", "").replace(" ", "").toLowerCase()} {a.customerName.split(" ")[0]}
                         </span>
                       ))}

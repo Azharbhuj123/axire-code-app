@@ -6,10 +6,23 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Axirecode · The AI-powered business OS for home service companies</title>
     <meta name="description" content="Axirecode answers every call with an AI receptionist, turns conversations into booked jobs, and keeps quotes, contracts, invoices and crews moving in one place." />
-    <meta name="theme-color" content="#a9ce02" />
+    <meta name="theme-color" content="#f1f4ea" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      /* Set the theme before first paint so there is no flash of the wrong one. Keep in sync with src/lib/theme.ts. */
+      (function () {
+        try {
+          var p = localStorage.getItem('axirecode-theme');
+          var dark = p === 'dark' || (p !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', dark ? '#0b0e08' : '#f1f4ea');
+        } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+      })();
+    </script>
     <meta name="robots" content="noindex, nofollow" />
     <meta property="og:site_name" content="Axirecode" />
     <meta property="og:type" content="website" />

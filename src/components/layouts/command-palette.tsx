@@ -119,7 +119,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       onSelect={() => choose(e)}
       className={cn("grid cursor-pointer grid-cols-[1.25rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] outline-none data-[selected=true]:bg-accent", e.danger && "font-semibold text-destructive data-[selected=true]:bg-destructive-muted")}
     >
-      <Icon name={e.icon} className={e.danger ? "icon-danger" : undefined} />
+      <Icon name={e.icon} className={e.danger ? "text-destructive" : undefined} />
       <span className="truncate">{e.label}</span>
       <span className="text-right text-[11px] text-muted-foreground">{e.hint}</span>
     </CommandPrimitive.Item>

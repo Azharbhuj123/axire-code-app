@@ -10,7 +10,7 @@ const issued = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short
 export function QuoteDocument({ quote }: { quote: Doc }) {
   const t = quoteTotals(quote)
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
+    <div className="paper rounded-xl border border-black/10 p-6 shadow-lg">
       <img src={logo} alt="Axirecode" className="h-10 w-auto" />
       <h3 className="mt-6 text-[22px] leading-7 font-semibold tracking-tight">QUOTATION</h3>
       <p className="mt-1.5 text-xs text-muted-foreground">

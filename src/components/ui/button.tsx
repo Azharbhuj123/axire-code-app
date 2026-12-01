@@ -9,22 +9,22 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground active:bg-foreground active:text-background disabled:bg-border disabled:text-muted-foreground disabled:opacity-100",
         outline:
-          "border-border bg-card text-foreground hover:bg-muted aria-expanded:bg-muted",
+          "border-input bg-secondary text-foreground hover:bg-muted aria-expanded:bg-muted",
         secondary:
-          "border-border bg-secondary text-secondary-foreground hover:bg-muted aria-expanded:bg-muted",
+          "border-input bg-secondary text-secondary-foreground hover:bg-muted aria-expanded:bg-muted",
         ghost:
-          "bg-card text-foreground hover:bg-muted aria-expanded:bg-muted",
+          "bg-transparent text-foreground hover:bg-muted aria-expanded:bg-muted",
         destructive:
           "bg-destructive-muted text-destructive hover:bg-destructive-muted/70",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default:
-          "h-10 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+          "h-10 max-md:min-h-11 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1 rounded-[min(var(--radius-md),12px)] px-3 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-8 max-md:min-h-11 gap-1 rounded-[min(var(--radius-md),12px)] px-3 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-11 gap-1.5 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        icon: "size-10",
+        icon: "size-10 max-md:size-11",
         "icon-xs":
           "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
