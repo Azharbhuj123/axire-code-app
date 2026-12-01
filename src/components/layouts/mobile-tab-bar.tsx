@@ -15,9 +15,9 @@ const tabs: { label: string; to: string; icon: IconName; match: (p: string) => b
 export function MobileTabBar() {
   const { pathname } = useLocation()
   const { openMobile, setOpenMobile } = useSidebar()
-  const item = "relative flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[10px] font-medium outline-none rounded-[18px] focus-visible:bg-muted"
+  const item = "relative flex min-h-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[10px] font-medium outline-none rounded-[18px] focus-visible:bg-muted"
   return (
-    <nav aria-label="Main" className="glass-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[22px] border border-glass-border bg-popover shadow-[var(--glass-shadow)] md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-3 bottom-[var(--tabbar-gap)] z-40 flex h-[var(--tabbar-h)] gap-1 rounded-[22px] border border-border bg-background/95 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl md:hidden">
       {tabs.map((t) => {
         const active = t.match(pathname)
         return (

@@ -18,3 +18,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// PWA: register the service worker in production browsers only (not in dev, not inside the Electron app).
+if ('serviceWorker' in navigator && import.meta.env.PROD && !window.electronAPI && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}) })
+}

@@ -53,8 +53,8 @@ export default function LoginPage() {
   ]
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside aria-label="About Axirecode" className="relative hidden flex-col justify-between overflow-hidden bg-inverse p-12 text-inverse-foreground lg:flex">
+    <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <aside aria-label="About Axirecode" className="relative hidden flex-col justify-between overflow-hidden bg-inverse p-10 text-inverse-foreground xl:p-12 lg:flex">
         <div aria-hidden className="pointer-events-none absolute -top-32 -right-32 size-[420px] rounded-full bg-primary/20 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-24 size-[380px] rounded-full bg-primary/10 blur-3xl" />
         <p className="relative text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">Axirecode · Business OS</p>
@@ -77,9 +77,9 @@ export default function LoginPage() {
         </dl>
       </aside>
 
-      <main className="relative grid place-items-center p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-10">
+      <main className="relative grid min-w-0 place-items-center p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6">
         <ThemeSwitcher compact className="absolute top-4 right-4" />
-        <div className="glass w-full max-w-[440px] rounded-[22px] p-7 sm:p-9">
+        <div className="glass w-full max-w-[520px] rounded-[22px] p-7 sm:p-10">
           <Wordmark className="text-[30px]" />
           <h1 className="mt-8 text-[30px] leading-9 font-[650] tracking-[-0.02em]">Welcome back</h1>
           <p className="mt-2 text-sm text-muted-foreground">Sign in to run today’s calls, jobs and payments.</p>

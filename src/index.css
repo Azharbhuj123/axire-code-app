@@ -439,8 +439,16 @@ html.has-titlebar body { padding-top: var(--titlebar-h); }
 html.has-titlebar .h-svh { height: calc(100svh - var(--titlebar-h)); }
 html.has-titlebar .min-h-svh { min-height: calc(100svh - var(--titlebar-h)); }
 /* macOS hidden-inset title bar: keep the traffic lights clear of the sidebar header, and make the sidebar header draggable. */
-html.platform-darwin [data-slot="sidebar-inner"] > [data-slot="sidebar-header"] { padding-top: 2.25rem; -webkit-app-region: drag; }
+html.platform-darwin [data-slot="sidebar-inner"] > [data-slot="sidebar-header"] { padding-top: 3rem; padding-bottom: 0.75rem; gap: 0.75rem; -webkit-app-region: drag; }
 html.platform-darwin [data-slot="sidebar-inner"] > [data-slot="sidebar-header"] > * { -webkit-app-region: no-drag; }
 html.electron { overscroll-behavior: none; }
 html.electron body { user-select: none; }
 html.electron input, html.electron textarea, html.electron [contenteditable], html.electron p, html.electron td { user-select: text; }
+
+/* Phone tab bar geometry, shared by the bar, the assistant button and the page's bottom padding. */
+:root { --tabbar-h: 60px; --tabbar-gap: max(12px, env(safe-area-inset-bottom)); }
+/* Installed PWA / standalone: no browser chrome, keep content out of the notch and stop pull-to-refresh bounce. */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior: none; }
+  body { padding-top: env(safe-area-inset-top); }
+}

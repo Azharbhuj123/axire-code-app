@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Icon } from "@/components/shared/icon"
 import { Wordmark } from "@/components/shared/wordmark"
-import mark from "@/assets/brand/axirecode-mark.png"
+import mark from "/icon-192.png"
 import { navSections } from "@/app/config/navigation"
 import { env } from "@/app/config/env"
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks"

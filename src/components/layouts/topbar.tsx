@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Wordmark } from "@/components/shared/wordmark"
+import { DownloadAppButton } from "@/components/shared/download-app-button"
 import { ThemeSwitcher } from "@/components/shared/theme-switcher"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Badge } from "@/components/ui/badge"
@@ -45,6 +46,8 @@ export function Topbar() {
         >
           <Icon name="search" size={20} />
         </button>
+
+        <DownloadAppButton compact className="hidden xl:inline-flex" />
 
         {env.demoMode && <Badge className="hidden h-[25px] text-[9px] font-semibold uppercase sm:inline-flex">Demo mode</Badge>}
 

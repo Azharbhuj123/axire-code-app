@@ -24,7 +24,7 @@ export function SupportWidget() {
 
   if (onSupport) return null
   return (
-    <div className="fixed right-4 bottom-20 z-40 md:right-5 md:bottom-5 flex flex-col items-end gap-3">
+    <div className="fixed right-4 bottom-[calc(var(--tabbar-gap)+var(--tabbar-h)+12px)] z-40 md:right-5 md:bottom-5 flex flex-col items-end gap-3">
       {open && (
         <section role="dialog" aria-label="Axire assistant" className={cn("flex origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-xl animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none transition-[width,height] ease-out", big ? "h-[min(760px,calc(100svh-7rem))] w-[min(720px,calc(100vw-2.5rem))]" : "h-[min(600px,calc(100svh-11rem))] w-[min(400px,calc(100vw-2.5rem))]")}>
           <header className="flex items-center justify-between gap-3 bg-primary px-4 py-4 text-primary-foreground">

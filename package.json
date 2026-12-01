@@ -9,12 +9,13 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "electron:dev": "concurrently -k -n vite,electron \"vite --port 5173 --strictPort\" \"wait-on tcp:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron .\"",
-    "electron:start": "npm run build && electron .",
-    "electron:pack": "npm run build && electron-builder --dir",
-    "electron:dist": "npm run build && electron-builder",
-    "electron:dist:mac": "npm run build && electron-builder --mac",
-    "electron:dist:win": "npm run build && electron-builder --win",
-    "electron:dist:linux": "npm run build && electron-builder --linux"
+    "electron:start": "npm run build:desktop && electron .",
+    "electron:pack": "npm run build:desktop && electron-builder --dir",
+    "electron:dist": "npm run build:desktop && electron-builder",
+    "electron:dist:mac": "npm run build:desktop && electron-builder --mac",
+    "electron:dist:win": "npm run build:desktop && electron-builder --win",
+    "electron:dist:linux": "npm run build:desktop && electron-builder --linux",
+    "build:desktop": "tsc -b && cross-env VITE_DEMO_MODE=true vite build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -73,7 +74,7 @@
   "build": {
     "appId": "com.axirecode.desktop",
     "productName": "Axirecode",
-    "copyright": "Copyright © Axirecode",
+    "copyright": "Copyright \u00a9 Axirecode",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -89,7 +90,7 @@
         "dmg",
         "zip"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.icns"
     },
     "win": {
       "target": [

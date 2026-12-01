@@ -8,11 +8,11 @@ const { pathToFileURL } = require('node:url')
  * Axirecode desktop shell.
  *  - Dev:  `npm run electron:dev` loads the Vite dev server (ELECTRON_START_URL).
  *  - Prod: the built `dist/` is served from a private `app://` origin with SPA fallback, so BrowserRouter works
- *          and `/api/*` calls are forwarded to the backend (AXIRECODE_API_URL, default http://localhost:4000).
+ *          and `/api/*` calls are forwarded to the backend (AXIRECODE_API_URL, default http://localhost:4000/api/v1, the API prefix).
  */
 const isDev = !app.isPackaged && !!process.env.ELECTRON_START_URL
 const DIST = path.join(__dirname, '..', 'dist')
-const API_URL = (process.env.AXIRECODE_API_URL || 'http://localhost:4000').replace(/\/$/, '')
+const API_URL = (process.env.AXIRECODE_API_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '')
 const isMac = process.platform === 'darwin'
 const BG = { light: '#f1f4ea', dark: '#0b0e08' }
 
@@ -21,6 +21,7 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 let win = null
+app.setName('Axirecode')
 
 function registerAppProtocol() {
   protocol.handle('app', async (request) => {
@@ -58,7 +59,7 @@ function createWindow() {
     backgroundColor: dark ? BG.dark : BG.light,
     frame: isMac,
     titleBarStyle: isMac ? 'hiddenInset' : undefined,
-    trafficLightPosition: isMac ? { x: 18, y: 18 } : undefined,
+    trafficLightPosition: isMac ? { x: 20, y: 20 } : undefined,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -105,6 +106,8 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     registerAppProtocol()
+    // Dev runs show the default Electron dock icon unless set explicitly; packaged builds use the bundle icon.
+    if (isMac && app.dock) app.dock.setIcon(path.join(__dirname, '..', 'build', 'icon.png'))
     // The AI receptionist "Test a call" needs the microphone; allow it only for the app's own origin.
     session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(permission === 'media' || permission === 'notifications'))
     ipcMain.on('theme:set', (_e, pref) => {
