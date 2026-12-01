@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/components/shared/icon"
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks"
 import { selectUser, signedOut } from "@/store/slices/auth-slice"
 import { queryClient } from "@/app/providers/query-client"
+import { logoutFromApi } from "@/services/api/session"
 
 const initialsOf = (name: string) =>
   name
@@ -61,6 +62,7 @@ export function UserMenu() {
   const name = user?.name ?? "Account"
 
   const signOut = () => {
+    void logoutFromApi()
     dispatch(signedOut())
     queryClient.clear()
     navigate("/login", { replace: true })

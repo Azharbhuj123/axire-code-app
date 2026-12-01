@@ -6,10 +6,18 @@ import { ErrorBoundary } from "@/components/shared/error-boundary"
 import { store } from "@/app/store"
 import { queryClient } from "./query-client"
 import { configureApiClient } from "@/services/api/client"
-import { selectToken, signedOut } from "@/store/slices/auth-slice"
+import { selectToken, selectUser, signedIn, signedOut } from "@/store/slices/auth-slice"
 
 configureApiClient({
   getToken: () => selectToken(store.getState()),
+  getCompanyId: () => {
+    const id = selectUser(store.getState())?.organizationId
+    return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null // the demo session has no real company
+  },
+  onToken: (token) => {
+    const user = selectUser(store.getState())
+    if (user) store.dispatch(signedIn({ token, user }))
+  },
   onUnauthorized: () => {
     store.dispatch(signedOut())
     queryClient.clear()

@@ -93,14 +93,15 @@
         "dmg",
         "zip"
       ],
-      "icon": "build/icon.icns"
+      "icon": "build/icon.icns",
+      "artifactName": "Axirecode-macOS-${arch}.${ext}"
     },
     "win": {
       "target": [
         "nsis"
       ],
       "icon": "build/icon.png",
-      "artifactName": "Axirecode-Setup-${version}-${arch}.${ext}"
+      "artifactName": "Axirecode-Windows-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -114,7 +115,7 @@
       "category": "Office",
       "icon": "build/icon.png",
       "maintainer": "Axirecode <hello@axirecode.com>",
-      "artifactName": "Axirecode-${version}-${arch}.${ext}"
+      "artifactName": "Axirecode-Linux-x64.${ext}"
     }
   },
   "homepage": "https://github.com/Azharbhuj123/axire-code-app"
