@@ -9,6 +9,8 @@ import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cardTableHead, cardTablePanel } from "@/components/data-table/card-table-styles"
+import { FilterDrawer } from "@/components/shared/filter-drawer"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { Dropdown } from "@/components/forms/dropdown"
 import { pageTabBarClass, pageTabClass } from "@/components/layouts/page-tab-styles"
 import { BusinessClock } from "@/components/shared/business-clock"
@@ -76,6 +78,7 @@ export default function LeadsPage() {
   }
 
   const s = data?.summary
+  const isMobile = useIsMobile()
   const filterCount = (source !== "all" ? 1 : 0) + (params.get("priority") === "1" ? 1 : 0)
 
   return (
@@ -101,6 +104,20 @@ export default function LeadsPage() {
             className="h-10 w-full rounded-lg border border-border bg-card pr-3 pl-10 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground"
           />
         </label>
+        {isMobile ? (
+          <FilterDrawer activeCount={filterCount} onClear={() => set({ source: null, priority: null })} className="w-full sm:w-[150px]">
+            <div className="space-y-1.5">
+              <label htmlFor="lead-source-filter" className="text-[11px] font-semibold">
+                Source
+              </label>
+              <Dropdown id="lead-source-filter" value={source} onChange={(v) => set({ source: v === "all" ? null : v })} options={[{ value: "all", label: "All sources" }, ...sources.map((x) => ({ value: x, label: x }))]} />
+            </div>
+            <label className="flex cursor-pointer items-center justify-between gap-3 text-xs font-medium">
+              High priority only
+              <Switch className="cursor-pointer" checked={params.get("priority") === "1"} onCheckedChange={(on) => set({ priority: on ? "1" : null })} />
+            </label>
+          </FilterDrawer>
+        ) : (
         <Popover>
           <PopoverTrigger render={<Button variant="secondary" className="w-[150px]" />}>
             Filters{filterCount > 0 && <Badge className="ml-1.5 h-[18px] bg-primary px-1.5 text-[10px] text-primary-foreground">{filterCount}</Badge>}
@@ -121,6 +138,7 @@ export default function LeadsPage() {
             </Button>
           </PopoverContent>
         </Popover>
+        )}
         {view !== "all" && (
           <Button variant="secondary" className="w-[150px]" aria-pressed={asTable} onClick={() => set({ layout: asTable ? null : "table" })}>
             {asTable ? "Board view" : "Table view"}
