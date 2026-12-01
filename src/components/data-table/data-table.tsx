@@ -92,7 +92,7 @@ export function DataTable<TData extends RowData>({
   return (
     <div className="space-y-3">
       {toolbar}
-      <div className={cards ? cardTablePanel : "rounded-lg border"} aria-busy={isFetching}>
+      <div className={`mobile-cards ${cards ? cardTablePanel : "rounded-lg border"}`} aria-busy={isFetching}>
         <Table>
           <TableHeader className={cards ? cardTableHead : "bg-muted " + cardTableHead}>
             {table.getHeaderGroups().map((group) => (
@@ -141,7 +141,7 @@ export function DataTable<TData extends RowData>({
                   onKeyDown={onRowClick ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onRowClick(row.original)) : undefined}
                 >
                   {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id}><table.FlexRender cell={cell} /></TableCell>
+                    <TableCell key={cell.id} data-label={typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : undefined}><table.FlexRender cell={cell} /></TableCell>
                   ))}
                 </TableRow>
               ))

@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Icon } from "@/components/shared/icon"
 import { Wordmark } from "@/components/shared/wordmark"
-import mark from "/icon-192.png"
+const mark = "/favicon-192.png"
 import { navSections } from "@/app/config/navigation"
 import { env } from "@/app/config/env"
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks"
@@ -32,7 +32,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="gap-4 p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
         <Wordmark className="px-1 text-[26px] group-data-[collapsible=icon]:hidden" />
-        <img src={mark} alt="Axirecode" className="hidden size-10 object-contain group-data-[collapsible=icon]:block" />
+        <img src={mark} alt="Axirecode" className="hidden size-9 object-contain group-data-[collapsible=icon]:block" />
         <WorkspaceSelector organization={user?.organization} />
       </SidebarHeader>
       <SidebarContent className="gap-0 px-2 group-data-[collapsible=icon]:px-0">

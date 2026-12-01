@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { memo, useEffect, useMemo, useState } from "react"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Dropdown } from "@/components/forms/dropdown"
@@ -24,18 +24,21 @@ function todayIn(timeZone: string) {
   return new Date(y, m - 1, d)
 }
 
+/** The ticking clock. It owns the one-second timer so only this text re-renders; the calendar and pickers around it stay still. */
+const LiveClock = memo(function LiveClock({ timezone }: { timezone: string }) {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return <p className="text-[26px] leading-8 font-semibold tabular-nums">{format(now, timezone, { hour: "numeric", minute: "2-digit", second: "2-digit" })}</p>
+})
+
 /** Header date chip: shows today in the business timezone and opens a clock, calendar and timezone picker. */
 export function BusinessClock({ timezone, onTimezoneChange }: Props) {
   const [now, setNow] = useState(() => new Date())
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => new Date())
-
-  // Tick only while the panel is open; the chip itself only needs the date.
-  useEffect(() => {
-    if (!open) return
-    const id = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(id)
-  }, [open])
 
   const zones = useMemo(() => {
     const all = Intl.supportedValuesOf("timeZone")
@@ -69,7 +72,7 @@ export function BusinessClock({ timezone, onTimezoneChange }: Props) {
         <div className="m-3 flex items-center justify-between gap-3 rounded-lg bg-muted px-4 py-3">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Local time</p>
-            <p className="text-[26px] leading-8 font-semibold tabular-nums">{format(now, timezone, { hour: "numeric", minute: "2-digit", second: "2-digit" })}</p>
+            <LiveClock timezone={timezone} />
             <p className="truncate text-xs text-muted-foreground">{format(now, timezone, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
           </div>
           <span className="shrink-0 rounded-full bg-card px-2.5 py-1 text-[10px] font-semibold">{zoneName}</span>

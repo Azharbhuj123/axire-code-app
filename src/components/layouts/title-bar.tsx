@@ -20,7 +20,7 @@ export function TitleBar() {
   return (
     <div className="glass-bar electron-drag fixed inset-x-0 top-0 z-[60] flex h-[var(--titlebar-h)] items-center justify-between border-b border-border bg-popover pl-3 select-none">
       <div className="flex min-w-0 items-center gap-2.5">
-        <img src="/icon-192.png" alt="" aria-hidden width={18} height={18} className="size-[18px] shrink-0" />
+        <img src="/favicon-192.png" alt="" aria-hidden width={18} height={18} className="size-[18px] shrink-0" />
         <Wordmark className="hidden text-[13px] sm:inline" />
         <span className="truncate text-xs text-muted-foreground">· {title.split("·")[0].trim() || "Axirecode"}</span>
       </div>

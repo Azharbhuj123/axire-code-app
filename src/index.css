@@ -298,13 +298,15 @@ input, textarea { caret-color: var(--ring); }
   .grid > [data-slot="card"]:nth-child(4) { animation-delay: 0.15s; }
   .grid > [data-slot="card"]:nth-child(5) { animation-delay: 0.2s; }
   .grid > [data-slot="card"]:nth-child(n + 6) { animation-delay: 0.25s; }
-  tbody tr { animation: ax-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  tbody tr:nth-child(2) { animation-delay: 0.03s; }
-  tbody tr:nth-child(3) { animation-delay: 0.06s; }
-  tbody tr:nth-child(4) { animation-delay: 0.09s; }
-  tbody tr:nth-child(5) { animation-delay: 0.12s; }
-  tbody tr:nth-child(6) { animation-delay: 0.15s; }
-  tbody tr:nth-child(n + 7) { animation-delay: 0.18s; }
+  [data-slot="table"] tbody tr { animation: ax-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  [data-slot="table"] tbody tr:nth-child(2) { animation-delay: 0.03s; }
+  [data-slot="table"] tbody tr:nth-child(3) { animation-delay: 0.06s; }
+  [data-slot="table"] tbody tr:nth-child(4) { animation-delay: 0.09s; }
+  [data-slot="table"] tbody tr:nth-child(5) { animation-delay: 0.12s; }
+  [data-slot="table"] tbody tr:nth-child(6) { animation-delay: 0.15s; }
+  [data-slot="table"] tbody tr:nth-child(n + 7) { animation-delay: 0.18s; }
+
+  [data-slot="popover-content"] *, [data-slot="dropdown-menu-content"] *, [data-slot="select-content"] * { animation: none !important; }
 
   /* Stat and summary cards lift a hair on hover. */
   [data-slot="card"] { transition: translate 0.2s ease, border-color 0.2s ease; }
@@ -451,4 +453,53 @@ html.electron input, html.electron textarea, html.electron [contenteditable], ht
 @media (display-mode: standalone) {
   html, body { overscroll-behavior: none; }
   body { padding-top: env(safe-area-inset-top); }
+}
+
+/* Phones: every DataTable row becomes its own card. The first cell is the title; the rest are "label  value" lines. */
+@media (max-width: 767px) {
+  .mobile-cards {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    overflow: visible;
+  }
+  .mobile-cards [data-slot="table-container"] { overflow: visible; }
+  .mobile-cards table, .mobile-cards tbody { display: block; width: 100%; }
+  .mobile-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mobile-cards tbody { display: grid; gap: 0.75rem; }
+  .mobile-cards tbody tr {
+    display: block;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    background-color: var(--card);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+  }
+  .mobile-cards tbody tr[data-state="selected"] { background-color: var(--row-selected); }
+  .mobile-cards tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: 0.4rem 0 !important;
+    white-space: normal;
+    text-align: right;
+  }
+  .mobile-cards tbody td:first-child { display: block; padding: 0 0 0.5rem !important; margin-bottom: 0.25rem; border-bottom: 1px solid var(--row-line); text-align: left; font-size: 15px; }
+  .mobile-cards tbody td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    text-align: left;
+  }
+  .mobile-cards tbody td:empty { display: none; }
 }
