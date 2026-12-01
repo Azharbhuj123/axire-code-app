@@ -63,7 +63,7 @@ export function BusinessClock({ timezone, onTimezoneChange }: Props) {
         setOpen(next)
       }}
     >
-      <PopoverTrigger className="flex h-9 cursor-pointer items-center gap-2.5 rounded-lg bg-card px-3 text-[11px] font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted">
+      <PopoverTrigger className="hidden h-9 cursor-pointer items-center gap-2.5 rounded-lg bg-card px-3 sm:flex text-[11px] font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted">
         <Icon name="calendar" />
         {chip} · {timezone}
         <Icon name="chevron" size={14} className="rotate-90" />

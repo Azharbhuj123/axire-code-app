@@ -9,6 +9,7 @@ import { ModuleTabs } from "./module-tabs"
 import { SupportWidget } from "@/features/support/components/support-widget"
 import { MobileTabBar } from "./mobile-tab-bar"
 import { Topbar } from "./topbar"
+import { useCardTables } from "@/hooks/use-card-tables"
 
 /**
  * The shell fills the viewport and never scrolls itself. The topbar stays put and only the
@@ -16,6 +17,7 @@ import { Topbar } from "./topbar"
  */
 export default function AppLayout() {
   const { pathname } = useLocation()
+  useCardTables()
   return (
     <SidebarProvider className="h-svh min-h-0 overflow-hidden">
       <AppSidebar />

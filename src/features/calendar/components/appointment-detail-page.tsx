@@ -57,15 +57,15 @@ export default function AppointmentDetailPage() {
       <PageHeader title="Appointment detail" description="A clear view of the day ahead." actions={<BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />} />
       <CalendarTabs active="/calendar" />
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Button variant="secondary" className="w-[150px]" nativeButton={false} render={<Link to="/calendar" />}>
+        <Button variant="secondary" className="w-full sm:w-[150px]" nativeButton={false} render={<Link to="/calendar" />}>
           ← Calendar
         </Button>
         {a && (
-          <div className="ml-auto flex gap-3">
-            <Button variant="secondary" className="w-[150px]" disabled={cancelled} onClick={() => setRescheduling(true)}>
+          <div className="grid w-full grid-cols-2 gap-3 sm:ml-auto sm:flex sm:w-auto">
+            <Button variant="secondary" className="sm:w-[150px]" disabled={cancelled} onClick={() => setRescheduling(true)}>
               Reschedule
             </Button>
-            <Button variant="secondary" className="w-[170px]" disabled={cancelled} onClick={() => setConfirmCancel(true)}>
+            <Button variant="secondary" className="sm:w-[170px]" disabled={cancelled} onClick={() => setConfirmCancel(true)}>
               Cancel appointment
             </Button>
           </div>

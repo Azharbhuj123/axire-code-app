@@ -55,6 +55,145 @@ function layoutDay(items: Appointment[]) {
 const tone = (a: Appointment, highlighted: boolean) =>
   a.status === "cancelled" ? "bg-muted text-muted-foreground line-through" : highlighted ? "bg-primary text-primary-foreground" : a.status === "confirmed" && a.kind !== "internal" ? "bg-accent" : "bg-muted"
 
+
+const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")}`
+const kindPill: Record<Appointment["kind"], string> = { visit: "Visit", virtual: "Virtual", phone: "Phone", internal: "Team" }
+const weekdayShort = (ymd: string) => new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(toDate(ymd))
+const detailOf = (a: Appointment) =>
+  a.kind === "internal"
+    ? a.title
+    : [kindLabels[a.kind], a.kind === "visit" ? a.address.split(",")[0] : a.kind === "virtual" ? a.ownerName : ""].filter(Boolean).join(" · ")
+
+/** The phone layout: the day's title and a plus button, the week as seven day chips, and the day's appointments as cards. */
+function MobileCalendar({
+  selected,
+  today,
+  days,
+  active,
+  all,
+  loading,
+  error,
+  onRetry,
+  onSelect,
+  onWeek,
+  onBook,
+}: {
+  selected: string
+  today: string
+  days: string[]
+  active: Appointment[]
+  all: Appointment[]
+  loading: boolean
+  error: Error | null
+  onRetry: () => void
+  onSelect: (ymd: string) => void
+  onWeek: (dir: 1 | -1) => void
+  onBook: () => void
+}) {
+  const [touchX, setTouchX] = useState<number | null>(null)
+  const nextUp = active[0]?.id
+  return (
+    <div className="md:hidden">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[34px] leading-10 font-bold tracking-[-0.02em]">Calendar</h1>
+          <p className="mt-1 text-[15px] text-muted-foreground" aria-live="polite">
+            {fmtLong(selected)} · {active.length} {active.length === 1 ? "appointment" : "appointments"}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-label="New appointment"
+          onClick={onBook}
+          className="grid size-14 shrink-0 cursor-pointer place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95"
+        >
+          <Icon name="plus" size={26} />
+        </button>
+      </div>
+
+      <div
+        className="glass rounded-3xl border border-border bg-card p-1.5"
+        onTouchStart={(e) => setTouchX(e.touches[0]?.clientX ?? null)}
+        onTouchEnd={(e) => {
+          const end = e.changedTouches[0]?.clientX
+          if (touchX !== null && end !== undefined && Math.abs(end - touchX) > 60) onWeek(end < touchX ? 1 : -1)
+          setTouchX(null)
+        }}
+      >
+        <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
+          <button type="button" aria-label="Previous week" className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onWeek(-1)}>
+            <Icon name="chevron" size={14} className="rotate-180" />
+          </button>
+          <span className="text-[11px] font-medium text-muted-foreground">{weekLabel(days[0]!)}</span>
+          <button type="button" aria-label="Next week" className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onWeek(1)}>
+            <Icon name="chevron" size={14} />
+          </button>
+        </div>
+        <div className="grid grid-cols-7 gap-0.5">
+          {days.map((d) => {
+            const on = d === selected
+            const busy = all.some((a) => a.date === d && a.status !== "cancelled")
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-label={fmtLong(d)}
+                aria-pressed={on}
+                onClick={() => onSelect(d)}
+                className={cn(
+                  "relative flex w-full min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-0.5 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  on ? "bg-primary text-primary-foreground" : "text-foreground/90 active:bg-muted",
+                )}
+              >
+                <span className={cn("text-[12px]", on ? "font-medium" : "text-muted-foreground")}>{weekdayShort(d)}</span>
+                <span className="text-[22px] leading-7 font-semibold tabular-nums">{toDate(d).getDate()}</span>
+                <span aria-hidden className={cn("size-1 rounded-full", d === today ? (on ? "bg-primary-foreground" : "bg-success") : busy ? (on ? "bg-primary-foreground/50" : "bg-muted-foreground/50") : "bg-transparent")} />
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {error ? (
+          <ErrorState title="We couldn’t load the calendar" description="Check your connection and try again." details={error.message} onRetry={onRetry} />
+        ) : loading ? (
+          <>
+            <Skeleton className="h-[92px] rounded-3xl" />
+            <Skeleton className="h-[92px] rounded-3xl" />
+          </>
+        ) : active.length === 0 ? (
+          <div className="glass rounded-3xl border border-border bg-card p-6 text-center">
+            <p className="text-base font-semibold">Nothing booked</p>
+            <p className="mt-1 text-sm text-muted-foreground">{fmtLong(selected)} is free.</p>
+            <Button className="mt-4 w-full" onClick={onBook}>
+              Book an appointment
+            </Button>
+          </div>
+        ) : (
+          active.map((a) => (
+            <Link
+              key={a.id}
+              to={`/calendar/appointments/${a.id}`}
+              className={cn(
+                "glass flex items-center gap-4 rounded-3xl border px-4 py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]",
+                a.id === nextUp ? "border-primary/40 bg-primary/15" : "border-border bg-card",
+              )}
+            >
+              <span className="w-[3.25rem] shrink-0 text-[19px] leading-6 font-bold text-success tabular-nums">{clock(a.startMinutes)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[17px] leading-6 font-semibold">{a.customerName}</span>
+                <span className="block truncate text-[14px] text-muted-foreground">{detailOf(a)}</span>
+              </span>
+              <span className="shrink-0 rounded-full border border-primary/40 bg-primary/15 px-3 py-1 text-[13px] font-medium text-success">{kindPill[a.kind]}</span>
+            </Link>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function CalendarPage() {
   const [timezone, setTimezone] = useBusinessTimezone()
   const [params, setParams] = useSearchParams()
@@ -102,6 +241,20 @@ export default function CalendarPage() {
 
   return (
     <>
+      <MobileCalendar
+        selected={selected}
+        today={today}
+        days={days}
+        active={active}
+        all={visible}
+        loading={isLoading}
+        error={error ?? null}
+        onRetry={() => void refetch()}
+        onSelect={go}
+        onWeek={(dir) => go(addDays(selected, 7 * dir))}
+        onBook={() => setBooking({ date: selected })}
+      />
+      <div className="hidden md:block">
       <PageHeader title="Calendar" description="A clear view of the day ahead." actions={<BusinessClock timezone={timezone} onTimezoneChange={setTimezone} />} />
       <CalendarTabs active="/calendar" />
 
@@ -283,6 +436,8 @@ export default function CalendarPage() {
           </Card>
         </div>
       )}
+
+      </div>
 
       <BookAppointmentDialog open={booking !== null} onOpenChange={(o) => !o && setBooking(null)} timezone={timezone} defaults={booking ?? undefined} />
     </>

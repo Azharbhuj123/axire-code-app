@@ -70,7 +70,10 @@
   },
   "main": "electron/main.cjs",
   "description": "Axirecode: the AI-powered business OS for home service companies",
-  "author": "Axirecode",
+  "author": {
+    "name": "Axirecode",
+    "email": "hello@axirecode.com"
+  },
   "build": {
     "appId": "com.axirecode.desktop",
     "productName": "Axirecode",
@@ -96,7 +99,8 @@
       "target": [
         "nsis"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "artifactName": "Axirecode-Setup-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -108,7 +112,10 @@
         "deb"
       ],
       "category": "Office",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "maintainer": "Axirecode <hello@axirecode.com>",
+      "artifactName": "Axirecode-${version}-${arch}.${ext}"
     }
-  }
+  },
+  "homepage": "https://github.com/Azharbhuj123/axire-code-app"
 }

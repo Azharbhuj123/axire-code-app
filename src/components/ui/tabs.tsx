@@ -27,7 +27,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "w-full flex-wrap justify-start gap-3 rounded-full border border-border bg-card p-1.5 backdrop-blur-xl",
+        default: "w-full justify-start gap-3 overflow-x-auto rounded-full border border-border bg-card p-1.5 backdrop-blur-xl",
         line: "gap-1 bg-transparent",
       },
     },
