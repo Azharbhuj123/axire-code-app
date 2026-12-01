@@ -12,7 +12,7 @@ const options: { value: ThemePreference; label: string; Icon: typeof SunIcon }[]
 export function ThemeSwitcher({ compact = false, className }: { compact?: boolean; className?: string }) {
   const { preference, setPreference } = useTheme()
   return (
-    <div role="radiogroup" aria-label="Colour theme" className={cn("inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-1", className)}>
+    <div role="radiogroup" aria-label="Colour theme" className={cn("inline-flex shrink-0 items-center gap-0.5 shrink-0 rounded-full border border-border bg-card p-1", className)}>
       {options.map(({ value, label, Icon }) => {
         const active = preference === value
         return (
