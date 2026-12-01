@@ -11,7 +11,7 @@ export function QuoteDocument({ quote }: { quote: Doc }) {
   const t = quoteTotals(quote)
   return (
     <div className="paper rounded-xl border border-black/10 p-6 shadow-lg">
-      <img src={logo} alt="Axirecode" className="h-10 w-auto" />
+      <img src={logo} alt="Axirecode" className="h-10 w-auto mix-blend-multiply" />
       <h3 className="mt-6 text-[22px] leading-7 font-semibold tracking-tight">QUOTATION</h3>
       <p className="mt-1.5 text-xs text-muted-foreground">
         {quote.number} · Issued {issued(quote.issuedAt)}
